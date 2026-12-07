@@ -462,7 +462,7 @@ const std::unordered_map<std::string_view, const char *> &russian()
         {"ENGINE", "ДВИЖОК"},
         {"FPS Limiter", "Лимит FPS"},
         {"GPU Effects", "GPU-эффекты"},
-        {"Restart to change GPU effects. The base overlay uses the display adapter; off keeps 2D ESP and the menu, while chams, no flash, no smoke and bloom are disabled.", "После изменения перезапустите Vesta. Базовый оверлей использует видеокарту; выключение сохраняет 2D ESP и меню, но отключает chams, no flash, no smoke и bloom."},
+        {"Restart to change GPU effects. The base overlay uses the display adapter; off keeps 2D ESP and the menu, while chams, no flash, no smoke and bloom are disabled.", "После изменения перезапустите WAYNE. Базовый оверлей использует видеокарту; выключение сохраняет 2D ESP и меню, но отключает chams, no flash, no smoke и bloom."},
         {"Maximum FPS", "Максимум FPS"},
         {"INTERFACE", "ИНТЕРФЕЙС"},
         {"LANGUAGE", "ЯЗЫК"},

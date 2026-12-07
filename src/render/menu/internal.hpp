@@ -2,6 +2,7 @@
 #include <render/menu/menu.hpp>
 #include <render/menu/geometry.hpp>
 #include <render/menu/localization.hpp>
+#include <system/trial.hpp>
 #include <imgui_internal.h>
 #include <d3dcompiler.h>
 
@@ -467,6 +468,10 @@ void begin_row(const char *label, float control_width);
 void clipped_row_text(const std::string_view text, const ImVec4 color = k_text_muted);
 
 void end_row();
+
+[[nodiscard]] bool trial_active();
+void draw_trial_countdown(ImDrawList *draw, ImVec2 min, float width);
+void draw_trial_expired_overlay(ImDrawList *draw, ImVec2 min, ImVec2 max);
 
 void toggle_control(bool &value);
 

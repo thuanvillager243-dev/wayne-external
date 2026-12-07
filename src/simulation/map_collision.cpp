@@ -1013,7 +1013,7 @@ namespace game {
 
             platform::performance::record_counter(platform::performance::counter::map_entity_changes);
             scan_profile.reset();
-            VESTA_PERF_SCOPE(map_entities_build);
+            WAYNE_PERF_SCOPE(map_entities_build);
 			for ( const auto& instance : instances )
 			{
 				const auto* local = model_local( instance.model );
@@ -1154,7 +1154,7 @@ namespace game {
 
     void collision_world::refresh_map_entities(std::stop_token stop)
     {
-        VESTA_PERF_SCOPE(map_entities_refresh);
+        WAYNE_PERF_SCOPE(map_entities_refresh);
 	    if (stop.stop_requested())
 		    return;
 	    std::string map{};
@@ -1183,7 +1183,7 @@ namespace game {
 
         auto built = std::make_shared<collision_world>();
         {
-            VESTA_PERF_SCOPE(map_entities_build);
+            WAYNE_PERF_SCOPE(map_entities_build);
             built->m_triangles = std::move(entity_geometry);
             built->m_world_triangle_count = built->m_triangles.size();
             built->rebuild_accel();
@@ -1196,7 +1196,7 @@ namespace game {
             built->m_triangles.empty() ? nullptr : built;
         std::size_t total_triangles{};
         {
-            VESTA_PERF_SCOPE(map_entities_publish);
+            WAYNE_PERF_SCOPE(map_entities_publish);
             std::unique_lock lock(this->m_mutex);
             if (this->m_map_name != map || stop.stop_requested()) return;
             total_triangles = this->m_triangles.size() + built->m_triangles.size();

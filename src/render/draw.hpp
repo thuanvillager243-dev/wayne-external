@@ -393,7 +393,7 @@ inline font* add_font_from_memory(const void* font_data, int font_size, float si
 	cfg.PixelSnapV = is_esp_profile( raster_profile );
 	cfg.FontLoaderFlags = ImGuiFreeTypeLoaderFlags_LightHinting
 		| ( is_esp_profile( raster_profile )
-			? ImGuiFreeTypeLoaderFlags_VestaEspMask : 0u );
+			? ImGuiFreeTypeLoaderFlags_WAYNEEspMask : 0u );
 	cfg.FontDataOwnedByAtlas = false; // Data stays valid for lifetime of program
 
 	ImFont* im_font = fonts->AddFontFromMemoryTTF(
@@ -423,7 +423,7 @@ inline font* add_font_from_file(std::string_view filepath, float size_pixels, in
 	cfg.PixelSnapV = is_esp_profile( raster_profile );
 	cfg.FontLoaderFlags = ImGuiFreeTypeLoaderFlags_LightHinting
 		| ( is_esp_profile( raster_profile )
-			? ImGuiFreeTypeLoaderFlags_VestaEspMask : 0u );
+			? ImGuiFreeTypeLoaderFlags_WAYNEEspMask : 0u );
 
 	ImFont* im_font = fonts->AddFontFromFileTTF(std::string(filepath).c_str(), size_pixels, &cfg, glyph_ranges);
 
@@ -449,7 +449,7 @@ inline bool merge_font_from_file(font* destination, std::string_view filepath,
 	cfg.PixelSnapV = is_esp_profile( raster_profile );
 	cfg.FontLoaderFlags = ImGuiFreeTypeLoaderFlags_LightHinting
 		| ( is_esp_profile( raster_profile )
-			? ImGuiFreeTypeLoaderFlags_VestaEspMask : 0u );
+			? ImGuiFreeTypeLoaderFlags_WAYNEEspMask : 0u );
 	return ImGui::GetIO().Fonts->AddFontFromFileTTF(
 		std::string(filepath).c_str(), size_pixels, &cfg, preload_ranges) != nullptr;
 }

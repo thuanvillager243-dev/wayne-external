@@ -60,8 +60,8 @@ namespace chams {
 
 	std::string mesh_cache::cache_file_path( const std::string& model_path )
 	{
-		// Lives under the shared %TEMP%\vesta root rather than as its own sibling
-		// directory, so everything vesta leaves behind sits in one folder.
+		// Lives under the shared %TEMP%\WAYNE root rather than as its own sibling
+		// directory, so everything WAYNE leaves behind sits in one folder.
 		auto dir = platform::windows::runtime_storage::area( "chams_cache" );
 		if ( dir.empty( ) )
 		{

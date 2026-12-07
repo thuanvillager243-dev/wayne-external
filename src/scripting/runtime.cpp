@@ -614,7 +614,7 @@ namespace scripting {
 	{
 		auto* script = self( state );
 		if ( script && clock::now( ) > script->callback_deadline )
-			luaL_error( state, "Vesta Lua callback exceeded its execution budget" );
+			luaL_error( state, "WAYNE Lua callback exceeded its execution budget" );
 	}
 
 	void runtime_t::implementation::script_instance::set_error(
@@ -802,7 +802,7 @@ namespace scripting {
 		*static_cast<script_instance**>( lua_getextraspace( lua ) ) = this;
 
 		// Deliberately open only source-code libraries. package.loadlib and C searchers
-		// are removed below: a network/native DLL must never become part of vesta.exe.
+		// are removed below: a network/native DLL must never become part of WAYNE.exe.
 		const luaL_Reg libraries[]{
 			{ LUA_GNAME, luaopen_base }, { LUA_LOADLIBNAME, luaopen_package },
 			{ LUA_COLIBNAME, luaopen_coroutine }, { LUA_TABLIBNAME, luaopen_table },
@@ -1570,7 +1570,7 @@ namespace scripting {
 		set_function( lua, "mouse_button", api_input_mouse_button );
 		lua_setfield( lua, -2, "input" );
 
-		lua_setglobal( lua, "vesta" );
+		lua_setglobal( lua, "WAYNE" );
 	}
 
 	int runtime_t::implementation::script_instance::api_log( lua_State* state )

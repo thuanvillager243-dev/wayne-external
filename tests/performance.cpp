@@ -10,7 +10,7 @@
 int main()
 {
 	namespace perf = platform::performance;
-	std::filesystem::remove(VESTA_PERF_TEST_OUTPUT);
+	std::filesystem::remove(WAYNE_PERF_TEST_OUTPUT);
 	perf::flush_if_due(true);
 	std::this_thread::sleep_for(std::chrono::milliseconds(25));
 	{
@@ -28,7 +28,7 @@ int main()
 	perf::flush_if_due(true);
 	bool process{}, parent{}, child{};
 	std::uint64_t parent_ns{}, child_ns{};
-	std::ifstream in(VESTA_PERF_TEST_OUTPUT);
+	std::ifstream in(WAYNE_PERF_TEST_OUTPUT);
 	for (std::string line; std::getline(in, line);)
 	{
 		const auto record = nlohmann::json::parse(line);

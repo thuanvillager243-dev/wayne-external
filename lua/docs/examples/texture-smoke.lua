@@ -1,9 +1,9 @@
-local texture, error_message = vesta.draw.load_texture("ct.png")
-vesta.storage.set("texture_loaded", texture ~= nil)
-vesta.storage.set("texture_error", error_message)
+local texture, error_message = WAYNE.draw.load_texture("ct.png")
+WAYNE.storage.set("texture_loaded", texture ~= nil)
+WAYNE.storage.set("texture_error", error_message)
 
-vesta.events.on("frame", function()
+WAYNE.events.on("frame", function()
     if texture then
-        vesta.draw.image(texture, 20, 20, 48, 48, 255, 255, 255, 255)
+        WAYNE.draw.image(texture, 20, 20, 48, 48, 255, 255, 255, 255)
     end
 end)

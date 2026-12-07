@@ -116,7 +116,7 @@ namespace
 		if ( !::GetTempPathW( static_cast<DWORD>( std::size( temporary ) ), temporary ) )
 			return;
 		std::error_code error{};
-		const auto directory = std::filesystem::path( temporary ) / L"vesta";
+		const auto directory = std::filesystem::path( temporary ) / L"WAYNE";
 		std::filesystem::create_directories( directory, error );
 		std::ofstream stream( directory / L"overlay_backend.log", std::ios::trunc );
 		DEVMODEW display_mode{};
@@ -171,7 +171,7 @@ namespace
 			return;
 		}
 		std::error_code error{};
-		const auto directory = std::filesystem::path( temporary ) / L"vesta";
+		const auto directory = std::filesystem::path( temporary ) / L"WAYNE";
 		std::filesystem::create_directories( directory, error );
 		const auto path = directory / L"overlay_lifecycle.log";
         const auto size = std::filesystem::file_size(path, error);
@@ -614,12 +614,12 @@ bool overlay_t::run()
 			continue;
 		}
 
-        const auto rate = config::general_settings.limit_fps && config::general_settings.fps_limit > 0
-            ? static_cast<std::uint32_t>(config::general_settings.fps_limit)
-            : (m_frame_latency_unreliable
-                ? std::max(m_window_tracker.refresh_rate(), 60u) : 0u);
+        const auto fps_limiter_enabled = config::general_settings.limit_fps;
+        const auto rate = render::overlay_frame_rate(fps_limiter_enabled,
+            config::general_settings.fps_limit, m_frame_latency_unreliable,
+            m_window_tracker.refresh_rate());
         frame_clock.set_rate(rate, std::chrono::steady_clock::now());
-        if (m_frame_latency_waitable && !m_frame_latency_unreliable)
+        if (!fps_limiter_enabled && m_frame_latency_waitable && !m_frame_latency_unreliable)
         {
             const auto transition = m_window_tracker.transition_revision();
             if (!wait_for_signal(m_frame_latency_waitable, transition)) continue;
@@ -673,7 +673,7 @@ bool overlay_t::run()
 
 			if (this->m_use_gpu && config::general_settings.use_gpu)
 			{
-				VESTA_PERF_SCOPE( chams );
+				WAYNE_PERF_SCOPE( chams );
 				chams::g_renderer.render_world_effects(
 					this->m_rtv, this->m_render_width, this->m_render_height );
 				chams::g_renderer.render_frame(
@@ -681,11 +681,11 @@ bool overlay_t::run()
 					presentation_pose );
 			}
 			{
-				VESTA_PERF_SCOPE( player_esp );
+				WAYNE_PERF_SCOPE( player_esp );
 				features::visuals::player().render(draw_list, presentation_pose);
 			}
 			{
-				VESTA_PERF_SCOPE( world_visuals );
+				WAYNE_PERF_SCOPE( world_visuals );
 				features::visuals::sound().on_render(draw_list);
 				features::visuals::items().on_render(draw_list);
 				features::visuals::projectiles().on_render(draw_list);
@@ -703,7 +703,7 @@ bool overlay_t::run()
 			this->m_render_width, this->m_render_height );
 
 		{
-			VESTA_PERF_SCOPE( overlay_panels );
+			WAYNE_PERF_SCOPE( overlay_panels );
 			render::hud::draw_watermark(app::context().menu.is_open());
 			render::hud::draw_spectator_list(app::context().menu.is_open());
 			if ( !spectator_suppressed )
@@ -715,7 +715,7 @@ bool overlay_t::run()
 		}
 
 		{
-			VESTA_PERF_SCOPE( menu );
+			WAYNE_PERF_SCOPE( menu );
 			app::context().menu.draw();
 		}
 		const auto menu_cursor = static_cast<int>( ImGui::GetMouseCursor( ) );
@@ -732,7 +732,7 @@ bool overlay_t::run()
 
 		bool config_changed{};
 		{
-			VESTA_PERF_SCOPE( config_fingerprint );
+			WAYNE_PERF_SCOPE( config_fingerprint );
 			config_changed = observed_config.update();
 		}
 		if (config_changed)
@@ -742,7 +742,7 @@ bool overlay_t::run()
 		}
 
 		{
-			VESTA_PERF_SCOPE( imgui_render );
+			WAYNE_PERF_SCOPE( imgui_render );
 			ImGui::EndFrame();
 			ImGui::Render();
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -751,7 +751,7 @@ bool overlay_t::run()
 		if ( this->m_use_gpu && config::general_settings.use_gpu
 			&& !app::context().menu.is_open( ) )
 		{
-			VESTA_PERF_SCOPE( bloom_2d );
+			WAYNE_PERF_SCOPE( bloom_2d );
 			chams::g_renderer.render_2d_bloom(
 				this->m_rtv, this->m_render_width, this->m_render_height );
 		}
@@ -777,7 +777,7 @@ bool overlay_t::run()
 		bool cancel_pending_frame{};
 		while ( true )
 		{
-			VESTA_PERF_SCOPE( present );
+			WAYNE_PERF_SCOPE( present );
 			const UINT present_flags = ( this->m_present_tearing_enabled
 				? DXGI_PRESENT_ALLOW_TEARING : 0 )
 				| DXGI_PRESENT_DO_NOT_WAIT;
@@ -1398,10 +1398,10 @@ void overlay_t::request_config_load()
 			OPENFILENAMEW ofn{};
 			ofn.lStructSize = sizeof(ofn);
 			ofn.hwndOwner = this->m_hwnd;
-			ofn.lpstrFilter = L"vesta config (*.cfg)\0*.cfg\0All files (*.*)\0*.*\0";
+			ofn.lpstrFilter = L"WAYNE config (*.cfg)\0*.cfg\0All files (*.*)\0*.*\0";
 			ofn.lpstrFile = path;
 			ofn.nMaxFile = MAX_PATH;
-			ofn.lpstrTitle = L"Load vesta config";
+			ofn.lpstrTitle = L"Load WAYNE config";
 			ofn.lCustData = reinterpret_cast<LPARAM>( this );
 			ofn.lpfnHook = &overlay_t::config_dialog_hook;
 			ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR
@@ -1420,7 +1420,7 @@ void overlay_t::request_config_load()
 				}
 				else
 				{
-					::OutputDebugStringW( L"vesta: invalid UTF-16 config path\n" );
+					::OutputDebugStringW( L"WAYNE: invalid UTF-16 config path\n" );
 				}
 			}
 
@@ -1454,7 +1454,7 @@ void overlay_t::request_lua_import()
 		ofn.lpstrFilter = L"Lua scripts (*.lua)\0*.lua\0";
 		ofn.lpstrFile = path;
 		ofn.nMaxFile = static_cast<DWORD>( std::size( path ) );
-		ofn.lpstrTitle = L"Import Lua script into Vesta";
+		ofn.lpstrTitle = L"Import Lua script into WAYNE";
 		ofn.lpstrDefExt = L"lua";
 		ofn.lCustData = reinterpret_cast<LPARAM>( this );
 		ofn.lpfnHook = &overlay_t::config_dialog_hook;
@@ -1508,10 +1508,10 @@ void overlay_t::request_config_save()
 			OPENFILENAMEW ofn{};
 			ofn.lStructSize = sizeof(ofn);
 			ofn.hwndOwner = this->m_hwnd;
-			ofn.lpstrFilter = L"vesta config (*.cfg)\0*.cfg\0All files (*.*)\0*.*\0";
+			ofn.lpstrFilter = L"WAYNE config (*.cfg)\0*.cfg\0All files (*.*)\0*.*\0";
 			ofn.lpstrFile = path;
 			ofn.nMaxFile = MAX_PATH;
-			ofn.lpstrTitle = L"Save vesta config";
+			ofn.lpstrTitle = L"Save WAYNE config";
 			ofn.lpstrDefExt = L"cfg";
 			ofn.lCustData = reinterpret_cast<LPARAM>( this );
 			ofn.lpfnHook = &overlay_t::config_dialog_hook;
@@ -1531,7 +1531,7 @@ void overlay_t::request_config_save()
 				}
 				else
 				{
-					::OutputDebugStringW( L"vesta: invalid UTF-16 config path\n" );
+					::OutputDebugStringW( L"WAYNE: invalid UTF-16 config path\n" );
 				}
 			}
 

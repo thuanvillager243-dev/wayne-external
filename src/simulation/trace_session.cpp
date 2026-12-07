@@ -6,6 +6,7 @@
 #include <fstream>
 
 namespace simulation::trace_session {
+#if defined(WAYNE_SHOT_TRACE_ENABLED) && WAYNE_SHOT_TRACE_ENABLED
 namespace {
 std::jthread sampler;
 void save(const std::filesystem::path& path, const nlohmann::json& value) {
@@ -16,7 +17,7 @@ void save(const std::filesystem::path& path, const nlohmann::json& value) {
 void initialize() {
     if (!shot_trace::enabled()) return;
     wchar_t directory[32768]{};
-    const auto size = GetEnvironmentVariableW(L"VESTA_SEED_TRACE_DIR", directory, std::size(directory));
+    const auto size = GetEnvironmentVariableW(L"WAYNE_SEED_TRACE_DIR", directory, std::size(directory));
     if (!size || size >= std::size(directory)) return;
     const auto root = std::filesystem::path(directory).parent_path();
     try {
@@ -64,4 +65,5 @@ void initialize() {
 void shutdown() noexcept {
     if (sampler.joinable()) { sampler.request_stop(); sampler.join(); }
 }
+#endif // WAYNE_SHOT_TRACE_ENABLED
 }

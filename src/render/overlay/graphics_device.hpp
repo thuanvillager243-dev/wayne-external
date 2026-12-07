@@ -18,8 +18,8 @@ namespace render
 {
     using Microsoft::WRL::ComPtr;
     const UINT flags = D3D11_CREATE_DEVICE_SINGLETHREADED | D3D11_CREATE_DEVICE_BGRA_SUPPORT
-#if defined(VESTA_D3D_DEBUG)
-        | (GetEnvironmentVariableW(L"VESTA_TEST_NO_D3D_DEBUG", nullptr, 0) == 0
+#if defined(WAYNE_D3D_DEBUG)
+        | (GetEnvironmentVariableW(L"WAYNE_TEST_NO_D3D_DEBUG", nullptr, 0) == 0
             ? D3D11_CREATE_DEVICE_DEBUG : 0)
 #endif
         ;

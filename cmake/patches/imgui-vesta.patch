@@ -92,7 +92,7 @@ index c71e44d..118005c 100644
      }
  
 +    // Font-atlas shader. Normal ImGui/UI pixels retain the upstream path.
-+    // Vesta ESP glyph blocks are tagged with B=0/A=1 and store foreground
++    // WAYNE ESP glyph blocks are tagged with B=0/A=1 and store foreground
 +    // coverage in R plus the precomputed cardinal outline coverage in G.
 +    {
 +        static const char* fontAtlasPixelShader =
@@ -176,8 +176,8 @@ index cbbde76..5b677ad 100644
      const int w = (int)ft_bitmap->width;
      const int h = (int)ft_bitmap->rows;
      const bool is_visible = (w != 0 && h != 0);
-+    const bool vesta_esp_mask = (bd_font_data->UserFlags & ImGuiFreeTypeLoaderFlags_VestaEspMask) != 0;
-+    const int mask_padding = vesta_esp_mask ? 1 : 0;
++    const bool WAYNE_esp_mask = (bd_font_data->UserFlags & ImGuiFreeTypeLoaderFlags_WAYNEEspMask) != 0;
++    const int mask_padding = WAYNE_esp_mask ? 1 : 0;
 +    const int packed_w = w + mask_padding * 2;
 +    const int packed_h = h + mask_padding * 2;
  
@@ -200,13 +200,13 @@ index cbbde76..5b677ad 100644
 -        atlas->Builder->TempBuffer.resize(w * h * 4);
 -        uint32_t* temp_buffer = (uint32_t*)atlas->Builder->TempBuffer.Data;
 -        ImGui_ImplFreeType_BlitGlyph(ft_bitmap, temp_buffer, w);
-+        // Render pixels to our temporary buffer. Vesta ESP glyphs store the
++        // Render pixels to our temporary buffer. WAYNE ESP glyphs store the
 +        // grayscale fill in R and a one-pixel cardinal dilation in G. B=0 and
 +        // A=255 identify the block to the font-atlas pixel shader. Both masks
 +        // are derived from this one rasterization, so metrics can never drift.
 +        const unsigned char* bitmap_pixels = nullptr;
 +        int bitmap_pitch = 0;
-+        if (vesta_esp_mask)
++        if (WAYNE_esp_mask)
 +        {
 +            const int area = packed_w * packed_h;
 +            const int rgba_offset = (area + 3) & ~3;
@@ -263,7 +263,7 @@ index cbbde76..5b677ad 100644
 +        out_glyph->Y1 = (glyph_off_y + packed_h) * recip_v + font_off_y;
          out_glyph->Visible = true;
 -        out_glyph->Colored = (ft_bitmap->pixel_mode == FT_PIXEL_MODE_BGRA);
-+        out_glyph->Colored = !vesta_esp_mask && (ft_bitmap->pixel_mode == FT_PIXEL_MODE_BGRA);
++        out_glyph->Colored = !WAYNE_esp_mask && (ft_bitmap->pixel_mode == FT_PIXEL_MODE_BGRA);
          out_glyph->PackId = pack_id;
 -        ImFontAtlasBakedSetFontGlyphBitmap(atlas, baked, src, out_glyph, r, (const unsigned char*)temp_buffer, ImTextureFormat_RGBA32, w * 4);
 +        ImFontAtlasBakedSetFontGlyphBitmap(atlas, baked, src, out_glyph, r, bitmap_pixels, ImTextureFormat_RGBA32, bitmap_pitch);
@@ -278,9 +278,9 @@ index 8531369..67220dc 100644
      ImGuiFreeTypeLoaderFlags_Monochrome    = 1 << 7,   // Disable anti-aliasing. Combine this with MonoHinting for best results!
      ImGuiFreeTypeLoaderFlags_LoadColor     = 1 << 8,   // Enable FreeType color-layered glyphs
      ImGuiFreeTypeLoaderFlags_Bitmap        = 1 << 9,   // Enable FreeType bitmap glyphs
-+    // Vesta extension: encode grayscale fill and a one-pixel cardinal outline
++    // WAYNE extension: encode grayscale fill and a one-pixel cardinal outline
 +    // into separate atlas channels for single-pass ESP text rendering.
-+    ImGuiFreeTypeLoaderFlags_VestaEspMask  = 1 << 16,
++    ImGuiFreeTypeLoaderFlags_WAYNEEspMask  = 1 << 16,
  
  #ifndef IMGUI_DISABLE_OBSOLETE_FUNCTIONS
      ImGuiFreeTypeBuilderFlags_NoHinting     = ImGuiFreeTypeLoaderFlags_NoHinting,

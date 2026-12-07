@@ -1,12 +1,13 @@
 # Third-party notices
 
-The Apache-2.0 license in this repository applies to Vesta's original code.
+The Apache-2.0 license in this repository applies to WAYNE's original code.
 Third-party components remain under the licenses named below.
 
 | Component | License | Upstream |
 |---|---|---|
 | Dear ImGui | MIT | https://github.com/ocornut/imgui |
 | nlohmann/json | MIT | https://github.com/nlohmann/json |
+| ed25519 | zlib | https://github.com/orlp/ed25519 |
 | xorstr | Apache-2.0 | https://github.com/JustasMasiulis/xorstr |
 | Lua | MIT | https://www.lua.org |
 | FreeType | FreeType License or GPL-2.0 | https://freetype.org |

@@ -6,7 +6,7 @@ namespace platform::windows::runtime_storage {
 	{
 		std::error_code error{};
 		const auto temporary = std::filesystem::temp_directory_path( error );
-		return error ? std::filesystem::path{} : temporary / "vesta";
+		return error ? std::filesystem::path{} : temporary / "WAYNE";
 	}
 
 	std::filesystem::path area( std::string_view name )

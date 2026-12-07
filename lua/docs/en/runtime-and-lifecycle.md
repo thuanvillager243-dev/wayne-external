@@ -8,16 +8,16 @@ presentation frame.
 ## Lifecycle events
 
 ```lua
-vesta.events.on("load", function() end)
-vesta.events.on("tick", function(dt) end)       -- approximately 60 Hz
-vesta.events.on("frame", function(snapshot) end)
-vesta.events.on("unload", function() end)
+WAYNE.events.on("load", function() end)
+WAYNE.events.on("tick", function(dt) end)       -- approximately 60 Hz
+WAYNE.events.on("frame", function(snapshot) end)
+WAYNE.events.on("unload", function() end)
 ```
 
 `frame` uses latest-only semantics: a slow script never accumulates old frames.
 Hot Reload watches the entry file and restarts only the selected script. Keys
 and mouse buttons owned by the script are released on reload, stop, error, menu
-open, loss of game input, and Vesta shutdown.
+open, loss of game input, and WAYNE shutdown.
 
 New source is compiled and executes its top level in a provisional VM first.
 Config and input side effects remain disabled until the replacement succeeds;
@@ -30,7 +30,7 @@ and 8 ms for one Lua callback. Exceeding a limit is reported in the Lua API tab.
 
 Game frames are published at up to 60 Hz. Config snapshots update at up to 10 Hz
 or immediately after a patch, but only after the active script uses
-`vesta.config.*` or subscribes to `config_changed`. Player, item, projectile,
+`WAYNE.config.*` or subscribes to `config_changed`. Player, item, projectile,
 spectator, and bomb data is collected lazily according to the APIs and events a
 script actually requests. With no active scripts, the Lua bridge is idle.
 
@@ -51,4 +51,4 @@ Each package resides in its own directory:
 ```
 
 `id` may contain Latin letters, digits, `_`, and `-`. Autoload and Hot Reload
-are user preferences in Vesta and are not defined by the manifest.
+are user preferences in WAYNE and are not defined by the manifest.

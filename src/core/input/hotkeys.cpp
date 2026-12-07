@@ -92,9 +92,9 @@ namespace platform::windows {
 			std::ofstream output( path, std::ios::binary | std::ios::trunc );
 			if ( !output ) return;
 			output <<
-				"# Vesta lifecycle hotkeys / Системные клавиши Vesta\n"
-				"# EN: Change only the value after '=' and restart Vesta.\n"
-				"# RU: Измените только значение после '=' и перезапустите Vesta.\n"
+				"# WAYNE lifecycle hotkeys / Системные клавиши WAYNE\n"
+				"# EN: Change only the value after '=' and restart WAYNE.\n"
+				"# RU: Измените только значение после '=' и перезапустите WAYNE.\n"
 				"# Supported examples / Примеры: INSERT, DELETE, HOME, END, PGUP, PGDN, F1...F24.\n"
 				"# Compact keyboard example / Пример для компактной клавиатуры:\n"
 				"# menu = DELETE\n"

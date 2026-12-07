@@ -1,6 +1,6 @@
-@font-face { font-family: "Vesta UI"; src: url("../../assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight:400 800; font-display: swap; }
-@font-face { font-family: "Vesta Display"; src: url("../../assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight: 500 800; font-display: swap; }
-:root { color-scheme: dark; --bg:#09090c; --panel:#111116; --panel-2:#17171e; --text:#efedf4; --muted:#9d99a5; --line:rgba(255,255,255,.09); --accent:#9b76f8; font-family:"Vesta UI","Segoe UI",sans-serif; }
+@font-face { font-family: "WAYNE UI"; src: url("../../assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight:400 800; font-display: swap; }
+@font-face { font-family: "WAYNE Display"; src: url("../../assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight: 500 800; font-display: swap; }
+:root { color-scheme: dark; --bg:#09090c; --panel:#111116; --panel-2:#17171e; --text:#efedf4; --muted:#9d99a5; --line:rgba(255,255,255,.09); --accent:#9b76f8; font-family:"WAYNE UI","Segoe UI",sans-serif; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; background:var(--bg); }
 body { margin:0; color:var(--text); background:var(--bg); line-height:1.65; }
@@ -8,7 +8,7 @@ a { color:#c3adff; text-decoration:none; }
 a:hover { color:#ddd2ff; }
 .docs-header { position:sticky; top:0; z-index:20; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; border-bottom:1px solid var(--line); background:rgba(9,9,12,.9); backdrop-filter:blur(18px); }
 .docs-brand { display:flex; align-items:center; gap:15px; color:var(--text); }
-.docs-brand strong { font-family:"Vesta Display",sans-serif; letter-spacing:.19em; font-size:15px; }
+.docs-brand strong { font-family:"WAYNE Display",sans-serif; letter-spacing:.19em; font-size:15px; }
 .docs-brand span { padding-left:15px; border-left:1px solid var(--line); color:var(--muted); font-size:12px; }
 .docs-back { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
 .docs-back svg { width:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -22,7 +22,7 @@ a:hover { color:#ddd2ff; }
 .docs-nav a:hover,.docs-nav a.active { color:var(--text); background:rgba(255,255,255,.045); }
 .docs-nav .nav-group { margin-top:22px; }
 .docs-main { min-width:0; }
-.docs-main h1,.docs-main h2,.docs-main h3 { font-family:"Vesta Display",sans-serif; color:#f7f5fa; line-height:1.18; scroll-margin-top:88px; }
+.docs-main h1,.docs-main h2,.docs-main h3 { font-family:"WAYNE Display",sans-serif; color:#f7f5fa; line-height:1.18; scroll-margin-top:88px; }
 .docs-main h1 { margin:0 0 26px; font-size:clamp(38px,5vw,58px); letter-spacing:-.045em; }
 .docs-main h2 { margin:60px 0 20px; padding-top:4px; font-size:28px; letter-spacing:-.025em; }
 .docs-main h3 { margin:38px 0 14px; font-size:20px; }
@@ -37,7 +37,7 @@ a:hover { color:#ddd2ff; }
 .code-block { position:relative; margin:24px 0; }
 .code-block pre { margin:0; padding:22px; overflow:auto; border:1px solid var(--line); border-radius:12px; background:#101015; }
 .code-block pre code { padding:0; border:0; background:transparent; color:#d7d1df; }
-.copy-code { position:absolute; top:10px; right:10px; min-height:30px; padding:0 10px; border:1px solid var(--line); border-radius:7px; background:#19191f; color:#aaa5b1; font:11px "Vesta UI",sans-serif; cursor:pointer; }
+.copy-code { position:absolute; top:10px; right:10px; min-height:30px; padding:0 10px; border:1px solid var(--line); border-radius:7px; background:#19191f; color:#aaa5b1; font:11px "WAYNE UI",sans-serif; cursor:pointer; }
 .copy-code:hover { color:#fff; border-color:rgba(155,118,248,.45); }
 .docs-main table { width:100%; margin:24px 0; border-collapse:collapse; font-size:13px; }
 .docs-main th,.docs-main td { padding:11px 13px; border:1px solid var(--line); text-align:left; vertical-align:top; }

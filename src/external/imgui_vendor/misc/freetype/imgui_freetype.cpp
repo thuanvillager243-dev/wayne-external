@@ -538,8 +538,8 @@ static bool ImGui_ImplFreeType_FontBakedLoadGlyph(ImFontAtlas* atlas, ImFontConf
     const int w = (int)ft_bitmap->width;
     const int h = (int)ft_bitmap->rows;
     const bool is_visible = (w != 0 && h != 0);
-    const bool vesta_esp_mask = (bd_font_data->UserFlags & ImGuiFreeTypeLoaderFlags_VestaEspMask) != 0;
-    const int mask_padding = vesta_esp_mask ? 1 : 0;
+    const bool WAYNE_esp_mask = (bd_font_data->UserFlags & ImGuiFreeTypeLoaderFlags_WAYNEEspMask) != 0;
+    const int mask_padding = WAYNE_esp_mask ? 1 : 0;
     const int packed_w = w + mask_padding * 2;
     const int packed_h = h + mask_padding * 2;
 
@@ -559,13 +559,13 @@ static bool ImGui_ImplFreeType_FontBakedLoadGlyph(ImFontAtlas* atlas, ImFontConf
         }
         ImTextureRect* r = ImFontAtlasPackGetRect(atlas, pack_id);
 
-        // Render pixels to our temporary buffer. Vesta ESP glyphs store the
+        // Render pixels to our temporary buffer. WAYNE ESP glyphs store the
         // grayscale fill in R and a one-pixel cardinal dilation in G. B=0 and
         // A=255 identify the block to the font-atlas pixel shader. Both masks
         // are derived from this one rasterization, so metrics can never drift.
         const unsigned char* bitmap_pixels = nullptr;
         int bitmap_pitch = 0;
-        if (vesta_esp_mask)
+        if (WAYNE_esp_mask)
         {
             const int area = packed_w * packed_h;
             const int rgba_offset = (area + 3) & ~3;
@@ -623,7 +623,7 @@ static bool ImGui_ImplFreeType_FontBakedLoadGlyph(ImFontAtlas* atlas, ImFontConf
         out_glyph->X1 = (glyph_off_x + packed_w) * recip_h + font_off_x;
         out_glyph->Y1 = (glyph_off_y + packed_h) * recip_v + font_off_y;
         out_glyph->Visible = true;
-        out_glyph->Colored = !vesta_esp_mask && (ft_bitmap->pixel_mode == FT_PIXEL_MODE_BGRA);
+        out_glyph->Colored = !WAYNE_esp_mask && (ft_bitmap->pixel_mode == FT_PIXEL_MODE_BGRA);
         out_glyph->PackId = pack_id;
         ImFontAtlasBakedSetFontGlyphBitmap(atlas, baked, src, out_glyph, r, bitmap_pixels, ImTextureFormat_RGBA32, bitmap_pitch);
     }

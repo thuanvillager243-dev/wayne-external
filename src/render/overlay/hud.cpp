@@ -41,7 +41,7 @@ constexpr ImU32 k_wm_text = IM_COL32(248, 248, 242, 255);
 constexpr ImU32 k_wm_muted = IM_COL32(150, 150, 160, 255);
 
 // Uppercase, matching the sidebar wordmark.
-constexpr const char *k_wm_brand = "VESTA";
+constexpr const char *k_wm_brand = "WAYNE";
 
 enum class stat_icon
 {
@@ -404,7 +404,7 @@ void draw_watermark(bool interactive)
     const auto loss = sampled_loss(ping);
     const auto cpu = sampled_process_cpu();
 
-    // "vesta" uses the menu's brand font (same as the sidebar logo) at a much
+    // "WAYNE" uses the menu's brand font (same as the sidebar logo) at a much
     // smaller size; the stats use the menu's regular font.
     const auto *brand_wrap = app::context().overlay.fonts().menu_brand_30;
     const auto *text_wrap = app::context().overlay.fonts().menu_regular_12;

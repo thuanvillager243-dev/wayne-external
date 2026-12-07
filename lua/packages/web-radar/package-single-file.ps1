@@ -1,5 +1,5 @@
 param(
-    [string]$Output = (Join-Path $PSScriptRoot '..\Vesta Web Radar.lua')
+    [string]$Output = (Join-Path $PSScriptRoot '..\WAYNE Web Radar.lua')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,8 +19,8 @@ $helper = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'helper.ps1'))
 $html = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'public\index.html'))
 $main = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'main.lua'))
 $content = @(
-    ('__VESTA_WEB_RADAR_HELPER = ' + (ConvertTo-LuaLongString $helper))
-    ('__VESTA_WEB_RADAR_HTML = ' + (ConvertTo-LuaLongString $html))
+    ('__WAYNE_WEB_RADAR_HELPER = ' + (ConvertTo-LuaLongString $helper))
+    ('__WAYNE_WEB_RADAR_HTML = ' + (ConvertTo-LuaLongString $html))
     $main
 ) -join "`r`n`r`n"
 

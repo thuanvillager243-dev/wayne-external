@@ -26,15 +26,15 @@ jobs:
       - name: Package forum archive
         shell: pwsh
         run: |
-          Compress-Archive -LiteralPath build/bin/vesta.exe, build/bin/vesta.pdb `
-            -DestinationPath "Vesta-${{ github.ref_name }}-forum.zip"
+          Compress-Archive -LiteralPath "build/bin/Wayne External.exe", "build/bin/Wayne External.pdb" `
+            -DestinationPath "Wayne External-${{ github.ref_name }}-forum.zip"
       - name: Create checksum
         shell: pwsh
         run: |
           @(
-            "build/bin/vesta.exe"
-            "build/bin/vesta.pdb"
-            "Vesta-${{ github.ref_name }}-forum.zip"
+            "build/bin/Wayne External.exe"
+            "build/bin/Wayne External.pdb"
+            "Wayne External-${{ github.ref_name }}-forum.zip"
           ) | ForEach-Object {
             $hash = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $(Split-Path $_ -Leaf)"
@@ -42,7 +42,7 @@ jobs:
       - name: Attest GitHub Actions build
         uses: actions/attest@v4
         with:
-          subject-path: build/bin/vesta.exe
+          subject-path: build/bin/Wayne External.exe
       - name: Publish immutable GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -50,9 +50,9 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $assets = @(
-            "build/bin/vesta.exe"
-            "build/bin/vesta.pdb"
-            "Vesta-${{ github.ref_name }}-forum.zip"
+            "build/bin/Wayne External.exe"
+            "build/bin/Wayne External.pdb"
+            "Wayne External-${{ github.ref_name }}-forum.zip"
             "SHA256SUMS.txt"
             "LICENSE"
             "NOTICE"
@@ -64,14 +64,14 @@ jobs:
           $verificationNotes = @(
             "## Verified GitHub Actions build"
             ""
-            "The attached vesta.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
+            "The attached Wayne External.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
             ""
             "Build: [$($env:GITHUB_SHA.Substring(0, 7))]($repositoryUrl/commit/$env:GITHUB_SHA) · [GitHub Actions run]($runUrl)"
             ""
             "Verify the downloaded binary with GitHub CLI:"
             ""
             '```powershell'
-            "gh attestation verify .\\vesta.exe --repo ${{ github.repository }}"
+            "gh attestation verify '.\\Wayne External.exe' --repo ${{ github.repository }}"
             '```'
           ) -join "`n"
           $changeLogPath = ".github/release-notes/$tag.md"
@@ -96,10 +96,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Failed to update draft release notes." }
           } else {
             gh release create $tag `
-              --verify-tag `
-              --draft `
-              --title "Vesta $tag" `
-              --notes-file RELEASE_NOTES.md `
+               --verify-tag `
+               --draft `
+               --title "Wayne External $tag" `
+               --notes-file RELEASE_NOTES.md `
               @assets
             if ($LASTEXITCODE -ne 0) { throw "Failed to create draft release." }
           }

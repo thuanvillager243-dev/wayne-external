@@ -1,12 +1,12 @@
 # Web Radar example
 
-The user-facing distribution is one portable file: `scripts/Vesta Web Radar.lua`.
-The maintainable sources are in `scripts/vesta_web_radar`; the generated Lua
+The user-facing distribution is one portable file: `scripts/WAYNE Web Radar.lua`.
+The maintainable sources are in `scripts/WAYNE_web_radar`; the generated Lua
 embeds and extracts the helper and frontend automatically when enabled. It
 demonstrates an intentionally separated runtime architecture:
 
-1. The below-normal Lua worker polls `vesta.game.radar_snapshot()` at 20 Hz and
-   writes a compact, double-buffered JSON state in `vesta.api.data_dir`. It does
+1. The below-normal Lua worker polls `WAYNE.game.radar_snapshot()` at 20 Hz and
+   writes a compact, double-buffered JSON state in `WAYNE.api.data_dir`. It does
    not subscribe to the full 60 Hz frame containing ESP bones and hitboxes.
 2. An external PowerShell helper binds a random loopback port and serves the
    static frontend plus the latest state.
@@ -18,9 +18,9 @@ demonstrates an intentionally separated runtime architecture:
    tunnel process exits. No alternate public tunnel is used.
 
 The map appears immediately instead of being reconstructed by thousands of
-collision queries. `vesta.game.radar_overview` decodes the official overview
+collision queries. `WAYNE.game.radar_overview` decodes the official overview
 from the user's local read-only CS2 VPK into the script's `%TEMP%` cache; no map
-asset is embedded in Vesta or downloaded from a third party.
+asset is embedded in WAYNE or downloaded from a third party.
 
 The token is a 192-bit random bearer secret. It prevents discovery by guessing,
 but anyone who receives the complete link can view the radar until the script is

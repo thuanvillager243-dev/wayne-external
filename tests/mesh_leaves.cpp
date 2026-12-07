@@ -73,7 +73,7 @@ int main()
 	nodes[2] = leaf(2, 1);
 	if (discover_mesh_leaves(nodes))
 		return 6;
-#ifndef VESTA_BASELINE_TEST
+#ifndef WAYNE_BASELINE_TEST
 	std::stop_source cancelled;
 	cancelled.request_stop();
 	if (discover_mesh_leaves(nodes, cancelled.get_token()))

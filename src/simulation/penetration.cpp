@@ -119,7 +119,7 @@ namespace simulation {
 		bool allow_penetration, float minimum_damage,
 		int required_hitbox, result& out ) const
 	{
-		VESTA_PERF_SCOPE( seed_penetration );
+		WAYNE_PERF_SCOPE( seed_penetration );
 		if ( !game::collision().valid( )
 			|| this->m_weapon_data.damage <= 0.0f
 			|| this->m_weapon_data.range <= 0.0f )

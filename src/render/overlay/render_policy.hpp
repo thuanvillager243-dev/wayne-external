@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cstdint>
 
 namespace render {
@@ -15,5 +16,12 @@ struct feature_plan { bool sample_players{}; bool gpu_effects{}; };
 {
     // A capped render loop already bounds RPM; uncapped rendering must not poll at 1000 Hz.
     return limited && fps > 0 && fps <= 240 ? 0u : 240u;
+}
+[[nodiscard]] constexpr std::uint32_t overlay_frame_rate(bool limited, int fps_limit,
+    bool frame_latency_unreliable, std::uint32_t refresh_rate) noexcept
+{
+    if (limited)
+        return static_cast<std::uint32_t>(std::clamp(fps_limit, 30, 1000));
+    return frame_latency_unreliable ? std::max(refresh_rate, 60u) : 0u;
 }
 } // namespace render

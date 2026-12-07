@@ -70,7 +70,7 @@ namespace
 	void trace_auto_accept( std::format_string<arguments_t...> format,
 		arguments_t&&... arguments )
 	{
-#if defined( _DEBUG ) || ( defined( VESTA_PERF_LOG ) && VESTA_PERF_LOG )
+#if defined( _DEBUG ) || ( defined( WAYNE_PERF_LOG ) && WAYNE_PERF_LOG )
 		const auto path = platform::windows::runtime_storage::area(
 			"auto_accept.log" );
 		if ( path.empty( ) ) return;

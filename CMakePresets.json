@@ -9,50 +9,51 @@
     {
       "name": "msvc-base",
       "hidden": true,
-      "generator": "Visual Studio 17 2022",
+      "generator": "Visual Studio 18 2026",
       "architecture": "x64"
     },
     {
       "name": "debug",
-      "displayName": "vesta Debug (console)",
+      "displayName": "WAYNE Debug (console)",
       "description": "Debug build with console and diagnostics",
       "inherits": "msvc-base",
       "binaryDir": "${sourceDir}/build/debug"
     },
     {
       "name": "release",
-      "displayName": "vesta Release (clean)",
+      "displayName": "WAYNE Release (clean)",
       "description": "Optimized release build without the console module",
       "inherits": "msvc-base",
       "binaryDir": "${sourceDir}/build/release",
       "cacheVariables": {
-        "VESTA_INSTALLED_UIACCESS": "OFF",
-        "VESTA_PERF_LOG": "OFF",
-        "VESTA_WINDOWED_PROFILE": "OFF",
-        "VESTA_WINDOWED_SESSION": "OFF",
-        "VESTA_OUTPUT_NAME": "vesta"
+        "CMAKE_POLICY_VERSION_MINIMUM": "3.5",
+        "WAYNE_INSTALLED_UIACCESS": "OFF",
+        "WAYNE_PERF_LOG": "OFF",
+        "WAYNE_WINDOWED_PROFILE": "OFF",
+        "WAYNE_WINDOWED_SESSION": "OFF",
+        "WAYNE_OUTPUT_NAME": "Wayne External"
       }
     },
     {
       "name": "profile",
-      "displayName": "vesta optimized CPU profiling",
+      "displayName": "WAYNE optimized CPU profiling",
       "inherits": "release",
       "binaryDir": "${sourceDir}/build/profile",
       "cacheVariables": {
-        "VESTA_PERF_LOG": "ON"
+        "WAYNE_PERF_LOG": "ON"
       }
     }
   ],
   "buildPresets": [
     {
       "name": "debug",
-      "displayName": "Build vesta Debug",
+      "displayName": "Build WAYNE Debug",
       "configurePreset": "debug",
       "configuration": "Debug"
     },
     {
       "name": "release",
-      "displayName": "Build vesta Release",
+      "displayName": "Build WAYNE Release",
       "configurePreset": "release",
       "configuration": "Release"
     },

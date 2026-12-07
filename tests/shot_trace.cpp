@@ -15,13 +15,13 @@ trace_json trace_read_json(const std::filesystem::path& path) {
     return trace_json::parse(text,nullptr,false);
 }
 int longrun_test(const std::filesystem::path& root,std::string_view mode) {
-    const auto directory=std::filesystem::absolute(root)/"vesta";
+    const auto directory=std::filesystem::absolute(root)/"WAYNE";
     std::filesystem::create_directories(directory);
     fixture::executable=directory/"trace-fixture.exe";
-    SetEnvironmentVariableW(L"VESTA_SEED_TRACE",L"1");
+    SetEnvironmentVariableW(L"WAYNE_SEED_TRACE",L"1");
     const bool rotation=mode=="rotation";
-    SetEnvironmentVariableW(L"VESTA_SEED_TRACE_DIR",rotation?nullptr:directory.c_str());
-    const auto original=directory/"vesta.seed-trace.jsonl";
+    SetEnvironmentVariableW(L"WAYNE_SEED_TRACE_DIR",rotation?nullptr:directory.c_str());
+    const auto original=directory/"WAYNE.seed-trace.jsonl";
     if(rotation) {
         std::ofstream file(original,std::ios::binary|std::ios::trunc);
         file<<"preserved-before-test\n";
@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
     if (argc!=2) return 2;
     const auto directory=std::filesystem::absolute(argv[1]);
     std::filesystem::create_directories(directory);
-    const auto log=directory/"vesta.seed-trace.jsonl";
+    const auto log=directory/"WAYNE.seed-trace.jsonl";
     std::filesystem::remove(log);
     fixture::executable=directory/"trace-fixture.exe";
     simulation::shot_trace::initialize();
@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
         app::context().process={};
         simulation::shot_trace::input(0x10000,0x20000,mode==sample::boundary ? 99 : 101,102,
             {10,20,0},{10,20,0},.08f,.003f,0,0x30000,.5f,{10,20,0},{},{},100,30,7,99
-#if defined(VESTA_TRACE_RAY_TEST)
+#if defined(WAYNE_TRACE_RAY_TEST)
             ,{{1,2,3},{0,1,0},123,0}
 #endif
         );
@@ -191,7 +191,7 @@ int main(int argc, char** argv) {
         check(rows[19].value("clock_estimate_valid",false) && rows[19].value("estimated_tick_min",0)==99
             && rows[19].value("estimated_tick_max",0)==100 && !rows[19].value("candidate_outside_estimate",true),
             "preserve floating-point boundary ambiguity");
-#if defined(VESTA_TRACE_RAY_TEST)
+#if defined(WAYNE_TRACE_RAY_TEST)
         check(rows[0].value("seed",0)==123 && rows[0].value("pellet",-1)==0
             && rows[0].at("ray_origin")==nlohmann::json::array({1,2,3})
             && rows[0].at("ray_direction")==nlohmann::json::array({0,1,0}),"record evaluated ray");

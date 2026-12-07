@@ -25,9 +25,9 @@ jobs:
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: vesta-windows-x64
+          name: Wayne-External-windows-x64
           path: |
-            build/bin/vesta.exe
+            build/bin/Wayne External.exe
             LICENSE
             NOTICE
             THIRD_PARTY_NOTICES.md

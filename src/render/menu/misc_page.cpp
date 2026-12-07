@@ -9,6 +9,7 @@
 #include <render/chams/renderer.hpp>
 #include <render/menu/localization.hpp>
 #include <render/menu/menu.hpp>
+#include <system/trial.hpp>
 #include <render/overlay/input.hpp>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -78,6 +79,12 @@ void menu_t::draw_misc()
                     color_row("Borders", p.palette.border);
                 });
             });
+        });
+        card_in_column("device_id", "DEVICE ID", 3, 0, [&] {
+            const auto hwid = trial::get_hwid();
+            ImGui::TextWrapped("HWID: %s", hwid.c_str());
+            if (button_row("Copy HWID", "Copy", row_action_icon::none))
+                ImGui::SetClipboardText(hwid.c_str());
         });
         card_in_column("automation", "AUTOMATION", 1, 1,
                        [&] { toggle_row("Auto Accept Match", p.auto_accept); });
@@ -257,7 +264,7 @@ void menu_t::draw_misc()
 
         int script_rows = std::max(1, static_cast<int>(scripts.size()));
         for (const auto &script : scripts)
-            if (_stricmp(script.id.c_str(), "vesta_web_radar") == 0 && script.enabled)
+            if (_stricmp(script.id.c_str(), "WAYNE_web_radar") == 0 && script.enabled)
                 ++script_rows;
         card_in_column("lua_scripts", "SCRIPTS", script_rows, 1, [&] {
             if (scripts.empty())
@@ -271,7 +278,7 @@ void menu_t::draw_misc()
                 ImGui::PushID(script.id.c_str());
                 auto running = script.enabled;
                 const auto controls = scripting::runtime().controls(script.id);
-                if (_stricmp(script.id.c_str(), "vesta_web_radar") == 0)
+                if (_stricmp(script.id.c_str(), "WAYNE_web_radar") == 0)
                 {
                     toggle_row(script.name.c_str(), running);
                     if (running)

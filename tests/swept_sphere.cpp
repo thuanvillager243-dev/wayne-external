@@ -23,33 +23,33 @@ int main()
         const auto hit =
             sweep_sphere_triangle({10.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, 20.0f, 2.0f,
                                   {0.0f, -10.0f, -10.0f}, {0.0f, 10.0f, -10.0f}, {0.0f, 0.0f, 10.0f});
-        VESTA_CHECK(hit);
-        VESTA_CHECK(close(hit->distance, 8.0f));
-        VESTA_CHECK(close(hit->center.x, 2.0f));
-        VESTA_CHECK(close(hit->normal.x, 1.0f));
+        WAYNE_CHECK(hit);
+        WAYNE_CHECK(close(hit->distance, 8.0f));
+        WAYNE_CHECK(close(hit->center.x, 2.0f));
+        WAYNE_CHECK(close(hit->normal.x, 1.0f));
     }
 
     {
         const auto hit = sweep_sphere_triangle({5.0f, -5.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 20.0f, 2.0f,
                                                {0.0f, 0.0f, 0.0f}, {10.0f, 0.0f, 0.0f}, {0.0f, 10.0f, 0.0f});
-        VESTA_CHECK(hit);
-        VESTA_CHECK(close(hit->distance, 5.0f - std::sqrt(3.0f)));
-        VESTA_CHECK(hit->normal.y < -0.8f);
-        VESTA_CHECK(hit->normal.z > 0.4f);
+        WAYNE_CHECK(hit);
+        WAYNE_CHECK(close(hit->distance, 5.0f - std::sqrt(3.0f)));
+        WAYNE_CHECK(hit->normal.y < -0.8f);
+        WAYNE_CHECK(hit->normal.z > 0.4f);
     }
 
     {
         const auto direction = vec3{1.0f, 1.0f, 0.0f} / std::sqrt(2.0f);
         const auto hit = sweep_sphere_triangle({-5.0f, -5.0f, 0.0f}, direction, 20.0f, 2.0f,
                                                {0.0f, 0.0f, 0.0f}, {10.0f, 0.0f, 0.0f}, {0.0f, 10.0f, 0.0f});
-        VESTA_CHECK(hit);
-        VESTA_CHECK(close(hit->distance, std::sqrt(50.0f) - 2.0f));
+        WAYNE_CHECK(hit);
+        WAYNE_CHECK(close(hit->distance, std::sqrt(50.0f) - 2.0f));
     }
 
     {
         const auto miss =
             sweep_sphere_triangle({10.0f, 30.0f, 30.0f}, {-1.0f, 0.0f, 0.0f}, 20.0f, 2.0f,
                                   {0.0f, -10.0f, -10.0f}, {0.0f, 10.0f, -10.0f}, {0.0f, 0.0f, 10.0f});
-        VESTA_CHECK(!miss);
+        WAYNE_CHECK(!miss);
     }
 }

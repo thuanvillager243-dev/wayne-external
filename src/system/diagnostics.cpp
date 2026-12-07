@@ -4,7 +4,7 @@ namespace platform::windows {
 
 	bool diagnostic_sink::open( std::string_view title )
 	{
-#if defined( VESTA_ENABLE_CONSOLE ) && VESTA_ENABLE_CONSOLE
+#if defined( WAYNE_ENABLE_CONSOLE ) && WAYNE_ENABLE_CONSOLE
 		m_output = ::GetStdHandle( STD_OUTPUT_HANDLE );
 		if ( !m_output || m_output == INVALID_HANDLE_VALUE )
 			return false;
@@ -24,7 +24,7 @@ namespace platform::windows {
 
 	void diagnostic_sink::write( severity level, std::string_view message ) const
 	{
-#if defined( VESTA_ENABLE_CONSOLE ) && VESTA_ENABLE_CONSOLE
+#if defined( WAYNE_ENABLE_CONSOLE ) && WAYNE_ENABLE_CONSOLE
 		const auto marker = [ level ]( ) -> std::string_view
 		{
 			switch ( level )
@@ -47,7 +47,7 @@ namespace platform::windows {
 
 	void diagnostic_sink::terminate( ) const
 	{
-#if defined( VESTA_ENABLE_CONSOLE ) && VESTA_ENABLE_CONSOLE
+#if defined( WAYNE_ENABLE_CONSOLE ) && WAYNE_ENABLE_CONSOLE
 		std::fputs( "\n  press Enter to close...", stdout );
 		std::fflush( stdout );
 		(void)std::getchar( );

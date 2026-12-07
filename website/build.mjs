@@ -211,8 +211,8 @@ async function buildDocsLanguage(sourceRoot, language) {
     const backLabel = language === "en" ? "Back to product" : "Вернуться к продукту";
     const generatedLabel = language === "en" ? "generated from the repository documentation" : "собрано из документации репозитория";
     const document = `<!doctype html>
-<html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090c"><meta name="description" content="Vesta Lua API documentation"><title>${escapeHtml(title)} — Vesta Lua API</title><link rel="stylesheet" href="${prefix}../docs.css"><script src="${prefix}../docs.js" defer></script></head>
-<body><header class="docs-header"><a class="docs-brand" href="${prefix}../../../"><strong>VESTA</strong><span>Lua API documentation</span></a><div class="docs-header-actions"><a class="docs-back" href="${prefix}../../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${backLabel}</a><a class="docs-language" data-doc-language="${alternateLanguage}" href="${prefix}../${alternateLanguage}/${targetRelative}">${alternateLanguage.toUpperCase()}</a></div></header><div class="docs-shell"><nav class="docs-nav" aria-label="Documentation">${docsNavigation(relativePath, prefix, language)}</nav><main class="docs-main">${renderMarkdown(markdown)}<footer class="doc-footer">Vesta Lua API 1.0 · ${generatedLabel}</footer></main></div></body></html>`;
+<html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090c"><meta name="description" content="WAYNE Lua API documentation"><title>${escapeHtml(title)} — WAYNE Lua API</title><link rel="stylesheet" href="${prefix}../docs.css"><script src="${prefix}../docs.js" defer></script></head>
+<body><header class="docs-header"><a class="docs-brand" href="${prefix}../../../"><strong>WAYNE</strong><span>Lua API documentation</span></a><div class="docs-header-actions"><a class="docs-back" href="${prefix}../../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${backLabel}</a><a class="docs-language" data-doc-language="${alternateLanguage}" href="${prefix}../${alternateLanguage}/${targetRelative}">${alternateLanguage.toUpperCase()}</a></div></header><div class="docs-shell"><nav class="docs-nav" aria-label="Documentation">${docsNavigation(relativePath, prefix, language)}</nav><main class="docs-main">${renderMarkdown(markdown)}<footer class="doc-footer">WAYNE Lua API 1.0 · ${generatedLabel}</footer></main></div></body></html>`;
     const target = join(languageOutput, targetRelative);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, document, "utf8");
@@ -233,14 +233,14 @@ async function buildDocs() {
       await cp(source, target);
     }
   }
-  await writeFile(join(docsOutput, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vesta Lua API</title><script>const saved=localStorage.getItem('vesta-language');const lang=saved||((navigator.language||'en').toLowerCase().startsWith('ru')?'ru':'en');location.replace(lang+'/');</script></head><body><a href="en/">Open Vesta Lua API documentation</a></body></html>`, "utf8");
+  await writeFile(join(docsOutput, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WAYNE Lua API</title><script>const saved=localStorage.getItem('WAYNE-language');const lang=saved||((navigator.language||'en').toLowerCase().startsWith('ru')?'ru':'en');location.replace(lang+'/');</script></head><body><a href="en/">Open WAYNE Lua API documentation</a></body></html>`, "utf8");
 }
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const file of required) await cp(join(here, file), join(output, file));
 const defaultConfig = JSON.parse(await readFile(join(root, "configs", "legit.cfg"), "utf8"));
-const featureTreeSource = `window.VESTA_FEATURE_TREE = ${JSON.stringify(buildFeatureTree(defaultConfig))};\n`;
+const featureTreeSource = `window.WAYNE_FEATURE_TREE = ${JSON.stringify(buildFeatureTree(defaultConfig))};\n`;
 await writeFile(join(here, "feature-tree.js"), featureTreeSource, "utf8");
 await writeFile(join(output, "feature-tree.js"), featureTreeSource, "utf8");
 await cp(join(here, "assets"), join(output, "assets"), { recursive: true });
@@ -248,13 +248,13 @@ await cp(join(here, "radar"), join(output, "radar"), { recursive: true });
 await generateConfigPresets(root, join(output, "configs"));
 await generateConfigPresets(root, join(here, "configs"));
 await mkdir(join(output, "downloads"), { recursive: true });
-await cp(join(root, "lua", "scripts", "Vesta Web Radar.lua"), join(output, "downloads", "Vesta-Web-Radar.lua"));
+await cp(join(root, "lua", "scripts", "WAYNE Web Radar.lua"), join(output, "downloads", "WAYNE-Web-Radar.lua"));
 await buildDocs();
 
 const html = await readFile(join(output, "index.html"), "utf8");
-for (const asset of ["styles.css", "app.js", "site-config.js", "feature-tree.js", "assets/vesta-interface.webp", "configs/full-legit.cfg", "configs/legit.cfg", "configs/semi-rage.cfg", "radar/index.html", "docs/api_docs/index.html"]) {
+for (const asset of ["styles.css", "app.js", "site-config.js", "feature-tree.js", "assets/WAYNE-interface.webp", "configs/full-legit.cfg", "configs/legit.cfg", "configs/semi-rage.cfg", "radar/index.html", "docs/api_docs/index.html"]) {
   if (!html.includes(asset) && !asset.startsWith("docs/")) throw new Error(`Landing page does not reference ${asset}`);
   const info = await stat(join(output, ...asset.split("/")));
   if (info.size === 0) throw new Error(`${asset} is empty`);
 }
-console.log(`Vesta landing built at ${output}`);
+console.log(`WAYNE landing built at ${output}`);

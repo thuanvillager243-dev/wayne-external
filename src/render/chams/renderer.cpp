@@ -1382,7 +1382,7 @@ namespace chams {
 
 	bool renderer::ensure_world_geometry( )
 	{
-	    VESTA_PERF_SCOPE(chams_geometry);
+	    WAYNE_PERF_SCOPE(chams_geometry);
 	    const auto geometry = game::collision().render_geometry();
 	    static_assert( sizeof( foundation::vec3 ) == 12 );
 		static_assert( std::is_trivially_copyable_v<foundation::vec3> );
@@ -1457,7 +1457,7 @@ namespace chams {
 		const std::vector<screen_volume>& occlusion_volumes,
 		const foundation::matrix4& view_projection )
 	{
-	    VESTA_PERF_SCOPE(chams_world_depth);
+	    WAYNE_PERF_SCOPE(chams_world_depth);
 	    this->m_context->OMSetRenderTargets(0, nullptr, dsv);
 	    this->m_context->IASetInputLayout( this->m_world_input_layout );
 		this->m_context->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
@@ -1714,7 +1714,7 @@ namespace chams {
 	void renderer::render_2d_bloom( ID3D11RenderTargetView* backbuffer_rtv,
 		const UINT target_width, const UINT target_height )
 	{
-	    VESTA_PERF_SCOPE(chams_world_effects);
+	    WAYNE_PERF_SCOPE(chams_world_effects);
 	    if (!this->m_bloom_2d_enabled || !this->m_ready || !backbuffer_rtv || this->m_bloom_2d_vertices.empty() ||
 	        !this->ensure_bloom_targets(target_width, target_height))
 		    return;

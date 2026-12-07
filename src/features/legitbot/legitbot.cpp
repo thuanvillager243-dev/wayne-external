@@ -8,7 +8,7 @@
 #include <simulation/seed_timing.hpp>
 #include <simulation/shot_state.hpp>
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 #include <fstream>
 #endif
 
@@ -186,7 +186,7 @@ namespace features::legitbot {
 				const auto insn = app::context().process.scan_signature(
 					app::context().modules.client, "4C 8B 35 ?? ?? ?? ?? 4C 63 F8" );
 				const auto resolved = insn ? app::context().process.decode_rip<std::uintptr_t>( insn ) : 0;
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 				app::context().diagnostics.info( "[seed] ring pattern insn={:#x} array_address={:#x}",
 					insn, resolved );
 #endif
@@ -295,7 +295,7 @@ namespace features::legitbot {
 			return true;
 		}
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 
 		struct seed_stats
 		{
@@ -325,7 +325,7 @@ namespace features::legitbot {
 		};
 #endif
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 
 		struct seed_impact_entry
 		{
@@ -371,7 +371,7 @@ namespace features::legitbot {
 
 		inline constexpr float g_scan_window_fraction = 0.60f;
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 		// Everything needed to re-derive either candidate's bullet after the fact.
 		struct impact_probe
 		{
@@ -654,11 +654,11 @@ namespace features::legitbot {
 		{
 			if ( !g_seed_file.is_open( ) )
 			{
-				g_seed_file.open( "B:\\Projects\\vesta\\vesta_seed_trace.log",
+				g_seed_file.open( "B:\\Projects\\WAYNE\\WAYNE_seed_trace.log",
 					std::ios::out | std::ios::app );
 				if ( g_seed_file.is_open( ) )
 				{
-					g_seed_file << "# vesta seed trace; unix_ms is std::system_clock epoch\n";
+					g_seed_file << "# WAYNE seed trace; unix_ms is std::system_clock epoch\n";
 				}
 			}
 			if ( g_seed_file.is_open( ) )
@@ -705,10 +705,10 @@ namespace features::legitbot {
 		}
 #endif
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
-#define VESTA_SEED_COUNT( field ) ( ++g_seed_stats.field )
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
+#define WAYNE_SEED_COUNT( field ) ( ++g_seed_stats.field )
 #else
-#define VESTA_SEED_COUNT( field ) ( ( void )0 )
+#define WAYNE_SEED_COUNT( field ) ( ( void )0 )
 #endif
 
 		[[nodiscard]] foundation::vec3 read_aim_punch( std::uintptr_t pawn )
@@ -1394,7 +1394,7 @@ namespace features::legitbot {
 		if ( shot_consumed )
 		{
 			features::visuals::event_log( ).mark_latest_trigger_consumed( );
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 			if ( g_press_sequence >= 0 )
 			{
 				foundation::vec3 shot_angles{};
@@ -1402,7 +1402,7 @@ namespace features::legitbot {
 				( void )read_cmd_angles( controller, shot_angles, &shot_sequence );
 				const auto latency_ms = std::chrono::duration<float, std::milli>(
 					now - g_press_at ).count( );
-				VESTA_SEED_COUNT( shots );
+				WAYNE_SEED_COUNT( shots );
 				seed_file_write( std::format(
 					"SHOT unix_ms={} press_seq={} shot_seq={} seq_delta={} "
 					"press_tick={} shot_tick={} tick_delta={} "
@@ -1888,14 +1888,14 @@ namespace features::legitbot {
 		this->m_seed_pending_target_tick = final_plan->latest_tick;
 		this->m_seed_pending_time = final_now;
 
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 		foundation::vec3 press_command_angles{};
 		g_press_sequence = -1;
 		( void )read_cmd_angles( final_controller,
 			press_command_angles, &g_press_sequence );
 		g_press_tick = final_tick;
 		g_press_at = std::chrono::steady_clock::now( );
-		VESTA_SEED_COUNT( presses );
+		WAYNE_SEED_COUNT( presses );
 		seed_file_write( std::format(
 			"PRESS unix_ms={} seq={} tick={} target_tick={} samples={} "
 			"hash=({:.4f},{:.4f}) punch=({:.4f},{:.4f}) "
@@ -2161,7 +2161,7 @@ namespace features::legitbot {
 			}
 			this->m_seed_last_shots = shots_fired;
 		}
-#if defined( VESTA_SEED_LOG ) && VESTA_SEED_LOG
+#if defined( WAYNE_SEED_LOG ) && WAYNE_SEED_LOG
 		impact_probe_poll( pawn, now );
 		seed_stats_flush( now );
 #endif
@@ -3468,7 +3468,7 @@ namespace features::legitbot {
 
 		if ( this->m_trigger_held )
 		{
-			VESTA_SEED_COUNT( held_skip );
+			WAYNE_SEED_COUNT( held_skip );
 			return;
 		}
 		if ( now < this->m_trigger_cooldown_until )

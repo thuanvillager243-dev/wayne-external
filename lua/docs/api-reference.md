@@ -2,59 +2,59 @@
 
 ## Core
 
-- `vesta.api.major`, `vesta.api.minor`
-- `vesta.api.script_dir` — absolute directory of the active package
-- `vesta.api.data_dir` — absolute private writable data directory of the active package
-- `vesta.log(text)`
-- `vesta.events.on(name, callback) -> token`
-- `vesta.events.off(name [, token]) -> bool`
+- `WAYNE.api.major`, `WAYNE.api.minor`
+- `WAYNE.api.script_dir` — absolute directory of the active package
+- `WAYNE.api.data_dir` — absolute private writable data directory of the active package
+- `WAYNE.log(text)`
+- `WAYNE.events.on(name, callback) -> token`
+- `WAYNE.events.off(name [, token]) -> bool`
 
 ## Game
 
-- `vesta.game.snapshot()`
-- `vesta.game.radar_snapshot()`
-- `vesta.game.world_to_screen(vec3)`
-- `vesta.game.trace_ray(start, finish)`
-- `vesta.game.bomb_damage(position [, site, eye_angles, ducked])`
-- `vesta.game.predict_grenade(origin, velocity, kind [, remaining_lifetime])`
-- `vesta.game.radar_overview(map_name [, output_stem])`
-- `vesta.game.penetration_damage(start, finish [, target_handle])`
+- `WAYNE.game.snapshot()`
+- `WAYNE.game.radar_snapshot()`
+- `WAYNE.game.world_to_screen(vec3)`
+- `WAYNE.game.trace_ray(start, finish)`
+- `WAYNE.game.bomb_damage(position [, site, eye_angles, ducked])`
+- `WAYNE.game.predict_grenade(origin, velocity, kind [, remaining_lifetime])`
+- `WAYNE.game.radar_overview(map_name [, output_stem])`
+- `WAYNE.game.penetration_damage(start, finish [, target_handle])`
 
 ## Config and storage
 
-- `vesta.config.get(path)`
-- `vesta.config.set(path, value)`
-- `vesta.config.patch(table)`
-- `vesta.config.snapshot()`
-- `vesta.config.schema()`
-- `vesta.storage.get/set/remove(key [, value])`
+- `WAYNE.config.get(path)`
+- `WAYNE.config.set(path, value)`
+- `WAYNE.config.patch(table)`
+- `WAYNE.config.snapshot()`
+- `WAYNE.config.schema()`
+- `WAYNE.storage.get/set/remove(key [, value])`
 
 ## UI
 
-- `vesta.ui.text(id, label, value)`
-- `vesta.ui.button(id, label [, action_text])`
-- `vesta.ui.toggle(id, label, default)`
-- `vesta.ui.slider(id, label, default, min, max, step)`
-- `vesta.ui.select(id, label, options, default_index)`
-- `vesta.ui.input(id, label, default_text)`
-- `vesta.ui.color(id, label, {r,g,b,a})`
-- `vesta.ui.keybind(id, label, default_vk)`
-- `vesta.ui.separator(id, label)`
-- `vesta.ui.get(id)`, `vesta.ui.consume(id)`
+- `WAYNE.ui.text(id, label, value)`
+- `WAYNE.ui.button(id, label [, action_text])`
+- `WAYNE.ui.toggle(id, label, default)`
+- `WAYNE.ui.slider(id, label, default, min, max, step)`
+- `WAYNE.ui.select(id, label, options, default_index)`
+- `WAYNE.ui.input(id, label, default_text)`
+- `WAYNE.ui.color(id, label, {r,g,b,a})`
+- `WAYNE.ui.keybind(id, label, default_vk)`
+- `WAYNE.ui.separator(id, label)`
+- `WAYNE.ui.get(id)`, `WAYNE.ui.consume(id)`
 
 ## External helpers
 
-- `vesta.helpers.start(relative_ps1, args) -> bool [, error]`
-- `vesta.helpers.copy_text(text) -> bool`
+- `WAYNE.helpers.start(relative_ps1, args) -> bool [, error]`
+- `WAYNE.helpers.copy_text(text) -> bool`
 
 `start` accepts only a `.ps1` file inside the active package directory and
 returns immediately after creating the external process.
 
 ## Bundled assets
 
-- `vesta.assets.weapon_font() -> string`
+- `WAYNE.assets.weapon_font() -> string`
 
-Возвращает байты того же TTF, который Vesta использует для штатных иконок
+Возвращает байты того же TTF, который WAYNE использует для штатных иконок
 оружия и гранат. Скрипт может сохранить строку в бинарном режиме и использовать
 font в локальном UI/Web UI без системных шрифтов и внешней загрузки.
 

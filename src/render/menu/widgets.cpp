@@ -125,6 +125,75 @@ void slider_percent_row(const char *label, float &value)
     value = percent * 0.01f;
 }
 
+bool trial_active()
+{
+    static const auto status = trial::check();
+    return status.active && !status.expired;
+}
+
+void draw_trial_countdown(ImDrawList *draw, ImVec2 min, float width)
+{
+    static const auto initial_status = trial::check();
+    static const auto expire_time = std::chrono::system_clock::now() +
+                                    std::chrono::seconds{initial_status.remaining_seconds};
+    if (!initial_status.active || initial_status.expired)
+        return;
+
+    const auto remaining_seconds = std::chrono::duration_cast<std::chrono::seconds>(
+                                       expire_time - std::chrono::system_clock::now())
+                                       .count();
+    if (remaining_seconds <= 0 && initial_status.remaining_seconds != 0 && initial_status.remaining_seconds != -1)
+        return;
+
+    const auto *font_wrapper = app::context().overlay.fonts().menu_regular_12;
+    auto *font = font_wrapper && font_wrapper->im_font ? font_wrapper->im_font : ImGui::GetFont();
+    const auto font_size = font_wrapper && font_wrapper->im_font ? font_wrapper->font_size : ImGui::GetFontSize();
+
+    const auto remaining = initial_status.remaining_seconds == -1
+                              ? std::string{"Lifetime"}
+                              : initial_status.remaining_seconds == 0
+                                    ? std::string{"Trial"}
+                                    : trial::format_remaining(remaining_seconds);
+    const auto label = std::string{"License: "} + remaining;
+    const auto text_size = font->CalcTextSizeA(font_size, FLT_MAX, 0.0f, label.c_str());
+    const auto center_x = min.x + (width - text_size.x) * 0.5f;
+
+    draw->AddText(font, font_size, {center_x, min.y}, packed(k_text_muted), label.c_str());
+}
+
+void draw_trial_expired_overlay(ImDrawList *draw, ImVec2 min, ImVec2 max)
+{
+    static const auto status = trial::check();
+    if (status.active && !status.expired)
+        return;
+
+    draw->AddRectFilled(min, max, IM_COL32(10, 10, 14, 235), 20.0f);
+    draw->AddRect(min, max, packed(k_border), 20.0f);
+
+    const auto *title_wrapper = app::context().overlay.fonts().menu_semibold_13;
+    auto *title_font = title_wrapper && title_wrapper->im_font ? title_wrapper->im_font : ImGui::GetFont();
+    const auto title_size =
+        title_wrapper && title_wrapper->im_font ? title_wrapper->font_size : ImGui::GetFontSize();
+
+    const auto *text_wrapper = app::context().overlay.fonts().menu_regular_12;
+    auto *text_font = text_wrapper && text_wrapper->im_font ? text_wrapper->im_font : ImGui::GetFont();
+    const auto text_size =
+        text_wrapper && text_wrapper->im_font ? text_wrapper->font_size : ImGui::GetFontSize();
+
+    const auto center = ImVec2{(min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f};
+
+    const auto title = std::string_view{"License Inactive"};
+    const auto title_width = title_font->CalcTextSizeA(title_size, FLT_MAX, 0.0f, title.data(),
+                                                       title.data() + title.size()).x;
+    draw->AddText(title_font, title_size, {center.x - title_width * 0.5f, center.y - 26.0f},
+                  IM_COL32(255, 255, 255, 230), title.data(), title.data() + title.size());
+
+    const auto message = std::string{"Your server license is invalid or unavailable. HWID: "} + status.hwid;
+    const auto message_width = text_font->CalcTextSizeA(text_size, FLT_MAX, 0.0f, message.c_str()).x;
+    draw->AddText(text_font, text_size, {center.x - message_width * 0.5f, center.y + 4.0f},
+                  packed(k_text_muted), message.c_str());
+}
+
 void draw_checkmark(ImDrawList *draw, ImVec2 center, ImU32 color, float amount, float thickness)
 {
     if (amount <= 0.01f)

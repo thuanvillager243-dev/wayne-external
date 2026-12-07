@@ -22,7 +22,7 @@ int main()
 	int buffer_growths{};
 	for (int i = 0; i < 10000; ++i)
 	{
-#ifdef VESTA_BASELINE_TEST
+#ifdef WAYNE_BASELINE_TEST
 		auto next = std::make_shared<snapshot>();
 #else
 		auto next = pool.acquire();
@@ -34,7 +34,7 @@ int main()
 	}
 	std::printf("frames=10000 snapshot_allocations=%d vector_growths=%d\n", snapshot::constructions.load(),
 	            buffer_growths);
-#ifndef VESTA_BASELINE_TEST
+#ifndef WAYNE_BASELINE_TEST
 	if (snapshot::constructions != 2 || buffer_growths != 2)
 		return 1;
 	const auto held = current.load();

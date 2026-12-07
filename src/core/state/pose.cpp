@@ -69,7 +69,7 @@ namespace game {
 
 	void player_pose_sampler::sample_once( )
 	{
-		VESTA_PERF_SCOPE( pose_sample );
+		WAYNE_PERF_SCOPE( pose_sample );
 		const auto now = std::chrono::steady_clock::now( );
         const auto presentation = this->m_presentation.load(std::memory_order_acquire);
         const auto local = game::local_player().snapshot();

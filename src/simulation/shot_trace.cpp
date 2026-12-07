@@ -13,6 +13,7 @@
 #include <vector>
 
 namespace simulation::shot_trace {
+#if defined(WAYNE_SHOT_TRACE_ENABLED) && WAYNE_SHOT_TRACE_ENABLED
 std::int64_t qpc_now() noexcept
 {
     LARGE_INTEGER value{};
@@ -280,8 +281,8 @@ void writer_main() noexcept
     try {
         std::ofstream file;
         const auto open_segment=[&] {
-            if(!queue.explicit_directory && part==0) log=queue.directory/L"vesta.seed-trace.jsonl";
-            else log=queue.directory/std::format(L"vesta.{}.{}.{:06}.jsonl",queue.pid,queue.started_qpc,part);
+            if(!queue.explicit_directory && part==0) log=queue.directory/L"WAYNE.seed-trace.jsonl";
+            else log=queue.directory/std::format(L"WAYNE.{}.{}.{:06}.jsonl",queue.pid,queue.started_qpc,part);
             file.open(log,std::ios::binary|std::ios::app);
             if(!file) throw std::runtime_error("open trace segment");
             std::error_code ec;bytes=std::filesystem::file_size(log,ec);if(ec)bytes=0;
@@ -302,7 +303,7 @@ void writer_main() noexcept
                     queue.disk_available=space.available;
                     if(space.available<disk_reserve_bytes) {
                         close_admission(queue);stop_reason="disk_reserve";
-                        std::ofstream stop(queue.stop_path,std::ios::app);stop<<"vesta disk_reserve\n";
+                        std::ofstream stop(queue.stop_path,std::ios::app);stop<<"WAYNE disk_reserve\n";
                     }
                 }
                 disk_at=marker_now;
@@ -398,10 +399,10 @@ void initialize()
     std::call_once(once,[] {
         auto& queue=output();
         try {
-            const auto length=GetEnvironmentVariableW(L"VESTA_SEED_TRACE_DIR",nullptr,0);
+            const auto length=GetEnvironmentVariableW(L"WAYNE_SEED_TRACE_DIR",nullptr,0);
             if(length) {
                 std::wstring path(length,L'\0');
-                const auto copied=GetEnvironmentVariableW(L"VESTA_SEED_TRACE_DIR",path.data(),length);
+                const auto copied=GetEnvironmentVariableW(L"WAYNE_SEED_TRACE_DIR",path.data(),length);
                 if(!copied || copied>=length)return;
                 path.resize(copied);queue.directory=path;queue.explicit_directory=true;
                 if(!queue.directory.is_absolute())return;
@@ -428,7 +429,7 @@ bool enabled() noexcept
 {
     static const bool requested=[] {
         wchar_t value[2]{};
-        const bool request=GetEnvironmentVariableW(L"VESTA_SEED_TRACE",value,2)==1&&value[0]==L'1';
+        const bool request=GetEnvironmentVariableW(L"WAYNE_SEED_TRACE",value,2)==1&&value[0]==L'1';
         if(request)initialize();return request;
     }();
     return requested&&output().accepting.load(std::memory_order_relaxed);
@@ -511,4 +512,5 @@ void consumed(std::uintptr_t pawn,int observed_tick,int shots)
     }
     enqueue(value,saved.cycle_id,at);
 }
+#endif // WAYNE_SHOT_TRACE_ENABLED
 }

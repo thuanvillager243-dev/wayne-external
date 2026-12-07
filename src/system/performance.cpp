@@ -5,7 +5,7 @@
 #include <mutex>
 #include <system/performance.hpp>
 
-#if defined(VESTA_PERF_LOG) && VESTA_PERF_LOG
+#if defined(WAYNE_PERF_LOG) && WAYNE_PERF_LOG
 
 #include <bit>
 #include <filesystem>
@@ -131,14 +131,14 @@ void record(const zone value, const std::uint64_t ticks) noexcept
 
 [[nodiscard]] std::filesystem::path output_path()
 {
-#if defined(VESTA_PERF_TEST_OUTPUT)
-	return std::filesystem::path(VESTA_PERF_TEST_OUTPUT);
+#if defined(WAYNE_PERF_TEST_OUTPUT)
+	return std::filesystem::path(WAYNE_PERF_TEST_OUTPUT);
 #else
 	wchar_t temporary[MAX_PATH]{};
 	if (!::GetTempPathW(static_cast<DWORD>(std::size(temporary)), temporary))
 		return {};
 	std::error_code error{};
-	auto directory = std::filesystem::path(temporary) / L"vesta";
+	auto directory = std::filesystem::path(temporary) / L"WAYNE";
 	std::filesystem::create_directories(directory, error);
 	return error ? std::filesystem::path{} : directory / L"performance.jsonl";
 #endif

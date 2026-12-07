@@ -3,23 +3,23 @@
 Контролы скрипта отображаются в его popup внутри `Misc -> Lua API`.
 
 ```lua
-vesta.ui.text("status", "Status", "Waiting")
-vesta.ui.button("reset", "Reset", "Apply")
-vesta.ui.toggle("enabled", "Enabled", true)
-vesta.ui.slider("size", "Size", 10, 1, 40, 0.5)
-vesta.ui.select("mode", "Mode", {"First", "Second"}, 0)
-vesta.ui.input("endpoint", "Helper pipe", [[\\.\pipe\my_helper]])
-vesta.ui.color("accent", "Accent", {r=128, g=90, b=255, a=255})
-vesta.ui.keybind("toggle_key", "Toggle key", 0x74)
-vesta.ui.separator("advanced", "Advanced")
+WAYNE.ui.text("status", "Status", "Waiting")
+WAYNE.ui.button("reset", "Reset", "Apply")
+WAYNE.ui.toggle("enabled", "Enabled", true)
+WAYNE.ui.slider("size", "Size", 10, 1, 40, 0.5)
+WAYNE.ui.select("mode", "Mode", {"First", "Second"}, 0)
+WAYNE.ui.input("endpoint", "Helper pipe", [[\\.\pipe\my_helper]])
+WAYNE.ui.color("accent", "Accent", {r=128, g=90, b=255, a=255})
+WAYNE.ui.keybind("toggle_key", "Toggle key", 0x74)
+WAYNE.ui.separator("advanced", "Advanced")
 
-local enabled = vesta.ui.get("enabled")
-if vesta.ui.consume("reset") then vesta.storage.remove("counter") end
+local enabled = WAYNE.ui.get("enabled")
+if WAYNE.ui.consume("reset") then WAYNE.storage.remove("counter") end
 ```
 
 Повторный вызов `ui.text` обновляет динамический текст. Значения toggle/slider/
 select/input/color/keybind сохраняются на время жизни скрипта и читаются через
-`get`. Элементы используют штатные контролы Vesta и наследуют DPI/style.
+`get`. Элементы используют штатные контролы WAYNE и наследуют DPI/style.
 
 ## Drawing
 
@@ -37,9 +37,9 @@ select/input/color/keybind сохраняются на время жизни с�
 дополнительного Lua-lag.
 
 ```lua
-vesta.events.on("frame", function(frame)
+WAYNE.events.on("frame", function(frame)
     for _, p in ipairs(frame.players) do
-        vesta.draw.world_text(p.origin, p.name, 255, 255, 255, 255)
+        WAYNE.draw.world_text(p.origin, p.name, 255, 255, 255, 255)
     end
 end)
 ```
@@ -47,8 +47,8 @@ end)
 Информационное окно можно собрать без копирования стилей основного меню:
 
 ```lua
-vesta.draw.panel(24, 180, 220, 90, "Web radar", 128, 90, 255, 255)
-vesta.draw.text(34, 216, "Helper: connected", 210, 212, 220, 255)
+WAYNE.draw.panel(24, 180, 220, 90, "Web radar", 128, 90, 255, 255)
+WAYNE.draw.text(34, 216, "Helper: connected", 210, 212, 220, 255)
 ```
 
 Текстуры разрешены только внутри директории конкретного скрипта, ограничены
@@ -56,10 +56,10 @@ vesta.draw.text(34, 216, "Helper: connected", 210, 212, 220, 255)
 ресурса выполняются лениво на render thread; Lua получает только opaque id.
 
 ```lua
-local logo = vesta.draw.load_texture("assets/logo.png")
-vesta.events.on("frame", function()
+local logo = WAYNE.draw.load_texture("assets/logo.png")
+WAYNE.events.on("frame", function()
     if logo then
-        vesta.draw.image(logo, 30, 120, 64, 64, 255, 255, 255, 255)
+        WAYNE.draw.image(logo, 30, 120, 64, 64, 255, 255, 255, 255)
     end
 end)
 ```

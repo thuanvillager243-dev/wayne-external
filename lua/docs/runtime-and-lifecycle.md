@@ -8,16 +8,16 @@ frame.
 ## События lifecycle
 
 ```lua
-vesta.events.on("load", function() end)
-vesta.events.on("tick", function(dt) end)       -- около 60 Гц
-vesta.events.on("frame", function(snapshot) end)
-vesta.events.on("unload", function() end)
+WAYNE.events.on("load", function() end)
+WAYNE.events.on("tick", function(dt) end)       -- около 60 Гц
+WAYNE.events.on("frame", function(snapshot) end)
+WAYNE.events.on("unload", function() end)
 ```
 
 `frame` использует latest-only семантику: медленный скрипт не накапливает старые
 кадры. Hot Reload проверяет изменение entry-файла и перезапускает только выбранный
 скрипт. Все удерживаемые им клавиши и кнопки отпускаются при reload, stop, ошибке,
-открытии меню, потере game input и завершении Vesta.
+открытии меню, потере game input и завершении WAYNE.
 
 Новый source сначала компилируется и выполняет top-level в provisional VM. До
 успешной замены ему запрещены config/input side effects; `load` приходит только
@@ -29,7 +29,7 @@ vesta.events.on("unload", function() end)
 
 Game frame публикуется не чаще 60 Гц. Config snapshot обновляется с частотой до
 10 Гц или немедленно после patch, но только если активный скрипт обращался к
-`vesta.config.*` либо подписался на `config_changed`. Players/items/projectiles/
+`WAYNE.config.*` либо подписался на `config_changed`. Players/items/projectiles/
 spectators/bomb также собираются лениво по фактически запрошенным API и событиям.
 Если активных скриптов нет, Lua bridge полностью бездействует.
 
@@ -50,4 +50,4 @@ spectators/bomb также собираются лениво по фактиче
 ```
 
 `id` содержит латинские буквы, цифры, `_` и `-`. Autoload и Hot Reload являются
-пользовательскими настройками Vesta и не задаются manifest-файлом.
+пользовательскими настройками WAYNE и не задаются manifest-файлом.

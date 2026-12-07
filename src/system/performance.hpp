@@ -67,7 +67,7 @@ enum class counter : std::uint8_t
     count
 };
 
-#if defined(VESTA_PERF_LOG) && VESTA_PERF_LOG
+#if defined(WAYNE_PERF_LOG) && WAYNE_PERF_LOG
 class scope
 {
   public:
@@ -119,10 +119,10 @@ inline void record_counter(counter, std::uint64_t = 1) noexcept
 
 } // namespace platform::performance
 
-#define VESTA_PERF_JOIN_INNER(a, b) a##b
-#define VESTA_PERF_JOIN(a, b) VESTA_PERF_JOIN_INNER(a, b)
-#define VESTA_PERF_SCOPE(name)                                                                               \
-	::platform::performance::scope VESTA_PERF_JOIN(vesta_perf_scope_, __LINE__)                              \
+#define WAYNE_PERF_JOIN_INNER(a, b) a##b
+#define WAYNE_PERF_JOIN(a, b) WAYNE_PERF_JOIN_INNER(a, b)
+#define WAYNE_PERF_SCOPE(name)                                                                               \
+	::platform::performance::scope WAYNE_PERF_JOIN(WAYNE_perf_scope_, __LINE__)                              \
 	{                                                                                                        \
 		::platform::performance::zone::name                                                                  \
 	}

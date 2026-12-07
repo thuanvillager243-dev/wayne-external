@@ -54,36 +54,36 @@ int main() {
     foundation::vec3 velocity{100,20,0};
     unsigned cases{};
     auto expect=[&](bool expected) {
-        ++cases;VESTA_CHECK(b.seed_weapon(pawn,controller,velocity,output)==expected);
-        VESTA_CHECK(output.valid==expected);
+        ++cases;WAYNE_CHECK(b.seed_weapon(pawn,controller,velocity,output)==expected);
+        WAYNE_CHECK(output.valid==expected);
     };
     setup();expect(true);
     const auto required_reads=fixture::calls;
-    VESTA_CHECK(output.player_tick==100 && output.seed_simulation_tick==103 && output.seed_snapshot_valid);
-    VESTA_CHECK(output.seed_view_angles.y==30 && output.seed_recoil.predictable.base.tick==100);
-    VESTA_CHECK(output.velocity.x==100 && output.velocity.y==20 && output.on_ground);
-    VESTA_CHECK(output.weapon_ready && output.clip==30 && output.item_def_idx==7);
+    WAYNE_CHECK(output.player_tick==100 && output.seed_simulation_tick==103 && output.seed_snapshot_valid);
+    WAYNE_CHECK(output.seed_view_angles.y==30 && output.seed_recoil.predictable.base.tick==100);
+    WAYNE_CHECK(output.velocity.x==100 && output.velocity.y==20 && output.on_ground);
+    WAYNE_CHECK(output.weapon_ready && output.clip==30 && output.item_def_idx==7);
     const auto running_inaccuracy=output.inaccuracy;
-    VESTA_CHECK(running_inaccuracy>.03f && running_inaccuracy<1.0f);
+    WAYNE_CHECK(running_inaccuracy>.03f && running_inaccuracy<1.0f);
     for(unsigned i=1;i<=required_reads;++i) {
         setup();fixture::failure_call=i;expect(false);
     }
-    setup();velocity={};field(pawn,"m_vecAbsVelocity",velocity);expect(true);VESTA_CHECK(std::abs(output.inaccuracy-.03f)<1e-6f);
+    setup();velocity={};field(pawn,"m_vecAbsVelocity",velocity);expect(true);WAYNE_CHECK(std::abs(output.inaccuracy-.03f)<1e-6f);
     setup();velocity={200,40,300};field(pawn,"m_vecAbsVelocity",velocity);field(pawn,"m_hGroundEntity",0xffffffffu);expect(true);
-    VESTA_CHECK(!output.on_ground && output.inaccuracy>.4f);
+    WAYNE_CHECK(!output.on_ground && output.inaccuracy>.4f);
     setup();velocity={100,20,0};field(pawn,"m_bIsWalking",true);expect(true);
-    VESTA_CHECK(output.is_walking && output.inaccuracy<running_inaccuracy);
+    WAYNE_CHECK(output.is_walking && output.inaccuracy<running_inaccuracy);
     setup();field(weapon,"m_flRecoilIndex",8.0f);field(weapon,"m_fAccuracyPenalty",.5f);
-    expect(true);VESTA_CHECK(output.inaccuracy>=.5f);
-    setup();field(weapon,"m_iClip1",0);expect(true);VESTA_CHECK(!output.weapon_ready);
-    setup();field(weapon,"m_bInReload",true);expect(true);VESTA_CHECK(!output.weapon_ready);
-    setup();field(weapon,"m_nNextPrimaryAttackTick",102);expect(true);VESTA_CHECK(!output.weapon_ready);
-    setup();field(controller,"m_nTickBase",101);expect(true);VESTA_CHECK(output.player_tick==101);
+    expect(true);WAYNE_CHECK(output.inaccuracy>=.5f);
+    setup();field(weapon,"m_iClip1",0);expect(true);WAYNE_CHECK(!output.weapon_ready);
+    setup();field(weapon,"m_bInReload",true);expect(true);WAYNE_CHECK(!output.weapon_ready);
+    setup();field(weapon,"m_nNextPrimaryAttackTick",102);expect(true);WAYNE_CHECK(!output.weapon_ready);
+    setup();field(controller,"m_nTickBase",101);expect(true);WAYNE_CHECK(output.player_tick==101);
     setup();field(vdata,"m_nNumBullets",8);field(vdata,"m_nSpreadSeed",17);expect(true);
-    VESTA_CHECK(output.num_bullets==8 && output.pattern_seed==17);
+    WAYNE_CHECK(output.num_bullets==8 && output.pattern_seed==17);
     setup();field(vdata,"m_nNumBullets",0);expect(false);
     setup();field(vdata,"m_flSpread",std::pair{NAN,.004f});expect(false);
-    setup();++cases;VESTA_CHECK(b.seed_weapon(pawn,controller,output));
-    VESTA_CHECK(output.velocity.x==100 && output.velocity.y==20);
+    setup();++cases;WAYNE_CHECK(b.seed_weapon(pawn,controller,output));
+    WAYNE_CHECK(output.velocity.x==100 && output.velocity.y==20);
     std::cout<<"seed_restore_snapshot cases="<<cases<<" required_reads="<<required_reads<<" failed=0\n";
 }

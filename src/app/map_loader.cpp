@@ -13,7 +13,7 @@ void log_map(const char *event, const char *map, const char *error = "") noexcep
 	const auto length = ::GetTempPathW(MAX_PATH, path);
 	if (!length || length >= MAX_PATH - 32)
 		return;
-	::wcscat_s(path, L"vesta");
+	::wcscat_s(path, L"WAYNE");
 	::CreateDirectoryW(path, nullptr);
 	::wcscat_s(path, L"\\map_loading.log");
 	const auto file =
@@ -75,7 +75,7 @@ void map_loader::run(std::stop_token stop)
 		{
             bool from_file{};
             {
-            VESTA_PERF_SCOPE(map_load);
+            WAYNE_PERF_SCOPE(map_load);
 			game::collision_world built;
 			from_file = built.build_from_map_file(job->key, job->stop);
 			if (!from_file && !job->stop.stop_requested())

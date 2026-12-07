@@ -24,10 +24,10 @@ int main()
         const auto hit =
             sweep_aabb_triangle({10.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, 20.0f, grenade_extents,
                                 {0.0f, -10.0f, -10.0f}, {0.0f, 10.0f, -10.0f}, {0.0f, 0.0f, 10.0f});
-        VESTA_CHECK(hit);
-        VESTA_CHECK(close(hit->distance, 8.0f));
-        VESTA_CHECK(close(hit->center.x, 2.0f));
-        VESTA_CHECK(hit->normal.x > 0.99f);
+        WAYNE_CHECK(hit);
+        WAYNE_CHECK(close(hit->distance, 8.0f));
+        WAYNE_CHECK(close(hit->center.x, 2.0f));
+        WAYNE_CHECK(hit->normal.x > 0.99f);
     }
 
     {
@@ -36,23 +36,23 @@ int main()
         const auto hit =
             sweep_aabb_triangle({10.0f, 10.0f, 0.0f}, direction, 30.0f, grenade_extents, {0.0f, 0.0f, -20.0f},
                                 {10.0f, -10.0f, 20.0f}, {-10.0f, 10.0f, 20.0f});
-        VESTA_CHECK(hit);
+        WAYNE_CHECK(hit);
         const auto expected = std::sqrt(200.0f) - 2.0f * std::sqrt(2.0f);
-        VESTA_CHECK(close(hit->distance, expected));
-        VESTA_CHECK(hit->normal.x > 0.7f && hit->normal.y > 0.7f);
+        WAYNE_CHECK(close(hit->distance, expected));
+        WAYNE_CHECK(hit->normal.x > 0.7f && hit->normal.y > 0.7f);
     }
 
     {
         const auto miss =
             sweep_aabb_triangle({10.0f, 30.0f, 30.0f}, {-1.0f, 0.0f, 0.0f}, 20.0f, grenade_extents,
                                 {0.0f, -10.0f, -10.0f}, {0.0f, 10.0f, -10.0f}, {0.0f, 0.0f, 10.0f});
-        VESTA_CHECK(!miss);
+        WAYNE_CHECK(!miss);
     }
 
     {
         const auto moving_away =
             sweep_aabb_triangle({2.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, 20.0f, grenade_extents,
                                 {0.0f, -10.0f, -10.0f}, {0.0f, 10.0f, -10.0f}, {0.0f, 0.0f, 10.0f});
-        VESTA_CHECK(!moving_away);
+        WAYNE_CHECK(!moving_away);
     }
 }

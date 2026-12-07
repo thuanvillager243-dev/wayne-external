@@ -1,9 +1,13 @@
-cmake_minimum_required(VERSION 3.20)
-project(vesta VERSION 1.1.9 LANGUAGES C CXX)
+    cmake_minimum_required(VERSION 3.20)
+project(WayneExternal VERSION 1.1.9 LANGUAGES C CXX)
 
-if(NOT DEFINED VESTA_OUTPUT_NAME)
-    set(VESTA_OUTPUT_NAME "vesta")
+if(NOT DEFINED WAYNE_OUTPUT_NAME)
+    set(WAYNE_OUTPUT_NAME "Wayne External")
 endif()
+
+set(WAYNE_SUPABASE_URL "https://uxarlxvjblidspthiodh.supabase.co" CACHE STRING "Public Supabase project URL")
+set(WAYNE_SUPABASE_ANON_KEY "sb_publishable_dNJDc3Qy5vJCvbL4OPefRQ_frP9VwTO" CACHE STRING "Public Supabase publishable key")
+set(WAYNE_LICENSE_SIGNING_PUBLIC_KEY "MCowBQYDK2VwAyEAC5r21wpzqi5yCxggO9bHiEKnTWnwYMF2QYkE/+JnjYg=" CACHE STRING "Base64 Ed25519 license signing public key (SPKI)")
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -120,9 +124,11 @@ set(vesta_sources
 
     # system
     src/system/diagnostics.cpp
+    src/system/ed25519_verify.cpp
     src/system/frame_limiter.cpp
     src/system/performance.cpp
     src/system/storage.cpp
+    src/system/trial.cpp
 
     # local Lua scripting (no network API is linked into the product)
     src/scripting/runtime.cpp
@@ -167,9 +173,9 @@ configure_file(
     @ONLY
 )
 
-add_executable(${PROJECT_NAME} ${vesta_sources})
+add_executable(${PROJECT_NAME} ${vesta_sources} src/resources/wayne.rc)
 if(VESTA_INSTALLED_UIACCESS)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE VESTA_INSTALLED_UIACCESS=1)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE WAYNE_INSTALLED_UIACCESS=1)
     set(VESTA_MANIFEST_LEVEL "asInvoker")
     set(VESTA_MANIFEST_UIACCESS "true")
 else()
@@ -177,7 +183,11 @@ else()
     set(VESTA_MANIFEST_LEVEL "asInvoker")
     set(VESTA_MANIFEST_UIACCESS "false")
 endif()
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${VESTA_OUTPUT_NAME}" PDB_NAME "${VESTA_OUTPUT_NAME}")
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${WAYNE_OUTPUT_NAME}" PDB_NAME "Wayne_External")
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/resources/wayne-logo.png"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/wayne-logo.png")
 
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/stdafx.hpp)
 
@@ -190,7 +200,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-    # UC rejects binaries with generic shell/web launch paths. Vesta has no links
+    # UC rejects binaries with generic shell/web launch paths. Wayne External has no links
     # to open, so remove ImGui's otherwise-unused ShellExecuteW default handler.
     IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS
     # Release builds do not expose ImGui's metrics/debug windows. Removing them
@@ -201,33 +211,35 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     IMGUI_ENABLE_FREETYPE
     # Steam display names can contain emoji and symbols outside the BMP.
     IMGUI_USE_WCHAR32
-    $<$<CONFIG:Debug>:VESTA_ENABLE_CONSOLE=1>
-    $<$<NOT:$<CONFIG:Debug>>:VESTA_ENABLE_CONSOLE=0>
-    $<$<CONFIG:Debug>:VESTA_SHOT_TRACE_ENABLED=1>
-    $<$<NOT:$<CONFIG:Debug>>:VESTA_SHOT_TRACE_ENABLED=0>
-    $<$<AND:$<CONFIG:Debug>,$<BOOL:${VESTA_SEED_LOG}>>:VESTA_SEED_LOG=1>
-    $<$<BOOL:${VESTA_PERF_LOG}>:VESTA_PERF_LOG=1>
-    $<$<BOOL:${VESTA_WINDOWED_PROFILE}>:VESTA_WINDOWED_PROFILE=1>
-    $<$<BOOL:${VESTA_WINDOWED_SESSION}>:VESTA_WINDOWED_SESSION=1>
+    WAYNE_ENABLE_CONSOLE=1
+    WAYNE_SUPABASE_URL="${WAYNE_SUPABASE_URL}"
+    WAYNE_SUPABASE_ANON_KEY="${WAYNE_SUPABASE_ANON_KEY}"
+    WAYNE_LICENSE_SIGNING_PUBLIC_KEY="${WAYNE_LICENSE_SIGNING_PUBLIC_KEY}"
+    $<$<CONFIG:Debug>:WAYNE_SHOT_TRACE_ENABLED=1>
+    $<$<NOT:$<CONFIG:Debug>>:WAYNE_SHOT_TRACE_ENABLED=0>
+    $<$<AND:$<CONFIG:Debug>,$<BOOL:${VESTA_SEED_LOG}>>:WAYNE_SEED_LOG=1>
+    $<$<BOOL:${VESTA_PERF_LOG}>:WAYNE_PERF_LOG=1>
+    $<$<BOOL:${VESTA_WINDOWED_PROFILE}>:WAYNE_WINDOWED_PROFILE=1>
+    $<$<BOOL:${VESTA_WINDOWED_SESSION}>:WAYNE_WINDOWED_SESSION=1>
 )
 
 if(WIN32)
-    target_link_libraries(${PROJECT_NAME} PRIVATE d3d11 d3dcompiler windowscodecs ole32 dxgi dwmapi dcomp winmm xaudio2 ntdll comdlg32 advapi32 shell32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE d3d11 d3dcompiler windowscodecs ole32 dxgi dwmapi dcomp winmm xaudio2 ntdll advapi32 shell32 comdlg32)
 endif()
 
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /utf-8)
     target_compile_options(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:/Od;/Zi;/MP>
-        $<$<CONFIG:Release>:/O2;/GL;/MP;/arch:AVX>
+        $<$<CONFIG:Release>:/O2;/GL;/arch:AVX>
     )
     target_link_options(${PROJECT_NAME} PRIVATE
         "/MANIFESTUAC:level='${VESTA_MANIFEST_LEVEL}' uiAccess='${VESTA_MANIFEST_UIACCESS}'"
         $<$<CONFIG:Debug>:/DEBUG>
         $<$<CONFIG:Release>:/LTCG;/OPT:REF;/OPT:ICF;/DEBUG:FULL>
-        $<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS>
+        $<$<CONFIG:Release>:/SUBSYSTEM:CONSOLE>
         $<$<CONFIG:Release>:/ENTRY:mainCRTStartup>
-        $<$<CONFIG:Release>:/PDBALTPATH:vesta.pdb>
+        $<$<CONFIG:Release>:/PDBALTPATH:Wayne_External.pdb>
     )
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE
@@ -253,6 +265,34 @@ foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
 endforeach()
 
 include(FetchContent)
+
+FetchContent_Declare(
+    ed25519
+    GIT_REPOSITORY https://github.com/orlp/ed25519.git
+    GIT_TAG b1f19fab4aebe607805620d25a5e42566ce46a0e
+    GIT_SHALLOW FALSE
+)
+FetchContent_GetProperties(ed25519)
+if(NOT ed25519_POPULATED)
+    if(POLICY CMP0169)
+        cmake_policy(PUSH)
+        cmake_policy(SET CMP0169 OLD)
+    endif()
+    FetchContent_Populate(ed25519)
+    if(POLICY CMP0169)
+        cmake_policy(POP)
+    endif()
+endif()
+add_library(wayne_ed25519 STATIC
+    ${ed25519_SOURCE_DIR}/src/fe.c
+    ${ed25519_SOURCE_DIR}/src/ge.c
+    ${ed25519_SOURCE_DIR}/src/sc.c
+    ${ed25519_SOURCE_DIR}/src/sha512.c
+    ${ed25519_SOURCE_DIR}/src/verify.c
+)
+target_include_directories(wayne_ed25519 PUBLIC ${ed25519_SOURCE_DIR}/src)
+target_compile_definitions(wayne_ed25519 PRIVATE ED25519_NO_SEED)
+target_link_libraries(${PROJECT_NAME} PRIVATE wayne_ed25519 crypt32)
 
 FetchContent_Declare(
     lua
@@ -316,6 +356,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE ${zstd_SOURCE_DIR}/lib)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(vesta_ed25519_verify_test tests/ed25519_verify.cpp src/system/ed25519_verify.cpp)
+    target_include_directories(vesta_ed25519_verify_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${ed25519_SOURCE_DIR}/src)
+    target_link_libraries(vesta_ed25519_verify_test PRIVATE wayne_ed25519 crypt32)
+    add_test(NAME ed25519_verify COMMAND vesta_ed25519_verify_test)
+
     foreach(test ray_capsule penetration_accuracy update_contracts)
         add_executable(vesta_${test}_test tests/${test}.cpp)
         target_include_directories(vesta_${test}_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -323,7 +370,7 @@ if(BUILD_TESTING)
     endforeach()
     add_executable(vesta_shot_trace_test tests/shot_trace.cpp src/simulation/shot_trace.cpp)
     target_include_directories(vesta_shot_trace_test PRIVATE tests/fixtures/shot_trace src)
-    target_compile_definitions(vesta_shot_trace_test PRIVATE VESTA_TRACE_RAY_TEST=1 VESTA_SHOT_TRACE_ENABLED=1)
+    target_compile_definitions(vesta_shot_trace_test PRIVATE WAYNE_TRACE_RAY_TEST=1 WAYNE_SHOT_TRACE_ENABLED=1)
     add_test(NAME shot_trace COMMAND vesta_shot_trace_test "${CMAKE_CURRENT_BINARY_DIR}/shot-trace-test")
     add_executable(vesta_seed_reader_test tests/seed_reader_restore.cpp src/core/state/seed_players.cpp)
     target_include_directories(vesta_seed_reader_test PRIVATE tests/fixtures/seed_reader src)
@@ -404,14 +451,14 @@ if(BUILD_TESTING)
 
     add_executable(vesta_performance_test tests/performance.cpp src/system/performance.cpp)
     target_include_directories(vesta_performance_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_compile_definitions(vesta_performance_test PRIVATE VESTA_PERF_LOG=1
-        VESTA_PERF_TEST_OUTPUT="${CMAKE_CURRENT_BINARY_DIR}/performance-test.jsonl")
+    target_compile_definitions(vesta_performance_test PRIVATE WAYNE_PERF_LOG=1
+        WAYNE_PERF_TEST_OUTPUT="${CMAKE_CURRENT_BINARY_DIR}/performance-test.jsonl")
     target_link_libraries(vesta_performance_test PRIVATE user32)
     add_test(NAME performance COMMAND vesta_performance_test)
 
     add_executable(vesta_startup_contract_test tests/startup_contract.cpp)
     target_include_directories(vesta_startup_contract_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    add_test(NAME startup_contract COMMAND vesta_startup_contract_test $<TARGET_FILE:vesta> ${VESTA_MANIFEST_LEVEL} ${VESTA_MANIFEST_UIACCESS})
+    add_test(NAME startup_contract COMMAND vesta_startup_contract_test $<TARGET_FILE:${PROJECT_NAME}> ${VESTA_MANIFEST_LEVEL} ${VESTA_MANIFEST_UIACCESS})
 
     add_executable(vesta_pacing_benchmark tests/frame_pacing_benchmark.cpp)
     target_include_directories(vesta_pacing_benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -440,9 +487,9 @@ if(BUILD_TESTING)
     set(menu_test_sources ${vesta_sources})
     list(REMOVE_ITEM menu_test_sources src/app/main.cpp)
     add_executable(vesta_menu_render_test EXCLUDE_FROM_ALL tests/menu_render.cpp ${menu_test_sources})
-    target_include_directories(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:vesta,INCLUDE_DIRECTORIES>)
-    target_compile_definitions(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:vesta,COMPILE_DEFINITIONS> VESTA_D3D_DEBUG=1)
-    target_link_libraries(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:vesta,LINK_LIBRARIES>)
+    target_include_directories(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME},INCLUDE_DIRECTORIES>)
+    target_compile_definitions(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_DEFINITIONS> VESTA_D3D_DEBUG=1)
+    target_link_libraries(vesta_menu_render_test PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     target_precompile_headers(vesta_menu_render_test PRIVATE src/stdafx.hpp)
     target_compile_options(vesta_menu_render_test PRIVATE /utf-8 /O2 /Zi /UNDEBUG)
     target_link_options(vesta_menu_render_test PRIVATE /DEBUG /OPT:REF /OPT:ICF)

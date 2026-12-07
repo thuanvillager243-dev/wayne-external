@@ -1,9 +1,9 @@
-# Vesta landing page
+# WAYNE landing page
 
-Static GitHub Pages landing for Vesta. It intentionally has no runtime backend,
+Static GitHub Pages landing for WAYNE. It intentionally has no runtime backend,
 analytics, cookies or third-party JavaScript.
 
-The landing includes downloadable, valid Vesta profiles and the production Web
+The landing includes downloadable, valid WAYNE profiles and the production Web
 Radar frontend running against a captured read-only snapshot. It also builds
 `docs/api_docs` into a responsive HTML documentation site. No preview calls an
 external service.
@@ -19,7 +19,7 @@ Edit `site-config.js` before publishing:
 
 Run `npm run build` in this directory. The resulting `dist` folder contains the
 entire static site. The build always copies the canonical portable Web Radar
-script from `scripts/Vesta Web Radar.lua`, generates the three config presets
+script from `scripts/WAYNE Web Radar.lua`, generates the three config presets
 from the current root `legit.cfg`, and renders the Lua API Markdown files.
 
 Run `npm run serve` and open `http://127.0.0.1:4173/` for local preview. Do not

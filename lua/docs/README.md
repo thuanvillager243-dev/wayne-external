@@ -1,13 +1,13 @@
-# Vesta Lua API 1.0
+# WAYNE Lua API 1.0
 
-Lua API позволяет локальным скриптам читать уже опубликованное состояние Vesta,
+Lua API позволяет локальным скриптам читать уже опубликованное состояние WAYNE,
 добавлять настройки и overlay-графику, менять конфигурацию и использовать внешний
 input gateway. Скрипты не получают адреса CS2 и не создают дополнительные циклы
 чтения памяти.
 
 ## Установка
 
-При первом запуске создаётся `%TEMP%\vesta\lua`:
+При первом запуске создаётся `%TEMP%\WAYNE\lua`:
 
 ```text
 lua/
@@ -18,7 +18,7 @@ lua/
 ```
 
 Путь можно открыть из `Misc -> Lua API -> Script Directory`. Положите файл в
-`scripts` либо нажмите `Load Lua Script` и выберите файл — Vesta атомарно
+`scripts` либо нажмите `Load Lua Script` и выберите файл — WAYNE атомарно
 скопирует его и сразу обновит runtime. Кнопка `Script Directory` открывает эту
 папку. Скрипты являются доверенным
 локальным кодом: доступны `io`, `os` и запуск внешних процессов.
@@ -26,11 +26,11 @@ lua/
 ## Минимальный пример
 
 ```lua
-vesta.ui.toggle("enabled", "Player counter", true)
+WAYNE.ui.toggle("enabled", "Player counter", true)
 
-vesta.events.on("frame", function(frame)
-    if not vesta.ui.get("enabled") then return end
-    vesta.draw.text(30, 90, "Players: " .. #frame.players, 255, 255, 255, 255)
+WAYNE.events.on("frame", function(frame)
+    if not WAYNE.ui.get("enabled") then return end
+    WAYNE.draw.text(30, 90, "Players: " .. #frame.players, 255, 255, 255, 255)
 end)
 ```
 

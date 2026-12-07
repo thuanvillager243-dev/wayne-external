@@ -1,14 +1,14 @@
 # Input API
 
 ```lua
-vesta.input.is_down(0x20)
-local jump = vesta.input.binding("jump")
-vesta.input.key(0x20, true)
-vesta.input.key(0x20, false)
-vesta.input.tap(0x20)
-vesta.input.mouse_move(4, -2)
-vesta.input.mouse_button("primary", true)
-vesta.input.mouse_button("primary", false)
+WAYNE.input.is_down(0x20)
+local jump = WAYNE.input.binding("jump")
+WAYNE.input.key(0x20, true)
+WAYNE.input.key(0x20, false)
+WAYNE.input.tap(0x20)
+WAYNE.input.mouse_move(4, -2)
+WAYNE.input.mouse_button("primary", true)
+WAYNE.input.mouse_button("primary", false)
 ```
 
 Binding names are `forward`, `back`, `left`, `right`, `walk`, `duck`, `jump`,

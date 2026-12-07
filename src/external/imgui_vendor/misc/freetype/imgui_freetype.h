@@ -38,9 +38,9 @@ enum ImGuiFreeTypeLoaderFlags_
     ImGuiFreeTypeLoaderFlags_Monochrome    = 1 << 7,   // Disable anti-aliasing. Combine this with MonoHinting for best results!
     ImGuiFreeTypeLoaderFlags_LoadColor     = 1 << 8,   // Enable FreeType color-layered glyphs
     ImGuiFreeTypeLoaderFlags_Bitmap        = 1 << 9,   // Enable FreeType bitmap glyphs
-    // Vesta extension: encode grayscale fill and a one-pixel cardinal outline
+    // WAYNE extension: encode grayscale fill and a one-pixel cardinal outline
     // into separate atlas channels for single-pass ESP text rendering.
-    ImGuiFreeTypeLoaderFlags_VestaEspMask  = 1 << 16,
+    ImGuiFreeTypeLoaderFlags_WAYNEEspMask  = 1 << 16,
 
 #ifndef IMGUI_DISABLE_OBSOLETE_FUNCTIONS
     ImGuiFreeTypeBuilderFlags_NoHinting     = ImGuiFreeTypeLoaderFlags_NoHinting,

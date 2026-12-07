@@ -1,9 +1,9 @@
 # Storage and modules
 
 ```lua
-local counter = vesta.storage.get("counter") or 0
-vesta.storage.set("counter", counter + 1)
-vesta.storage.remove("counter")
+local counter = WAYNE.storage.get("counter") or 0
+WAYNE.storage.set("counter", counter + 1)
+WAYNE.storage.remove("counter")
 ```
 
 Values are stored in a private JSON file selected by the package `id`.

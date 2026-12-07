@@ -1,13 +1,13 @@
 # Game snapshot
 
-`vesta.game.snapshot()` возвращает последний immutable frame или `nil` до первой
+`WAYNE.game.snapshot()` возвращает последний immutable frame или `nil` до первой
 публикации. Тот же объект передаётся событию `frame`.
 
 Основные поля: `sequence`, `timestamp_us`, `connected`, `map`, `screen`, `camera`,
 `local_player`, `players`, `items`, `projectiles`, `spectators`, `bomb`.
 `local_player.name` содержит фактический sanitized nickname локального игрока.
 
-`vesta.game.radar_snapshot()` возвращает облегчённый вариант того же immutable
+`WAYNE.game.radar_snapshot()` возвращает облегчённый вариант того же immutable
 frame для фоновых экспортёров. В нём нет `screen`, spectators, bones, hitboxes,
 model path и других тяжёлых ESP-данных; остаются camera/local player, базовые
 player/economy/loadout данные, items, projectiles и bomb. В отличие от подписки
@@ -36,25 +36,25 @@ Projectile содержит текущие `origin`, `velocity`, неизмен�
 случай, когда бомба находится у локального игрока.
 
 ```lua
-for _, player in ipairs(vesta.game.snapshot().players) do
-    vesta.log(string.format("%s: %d HP", player.name, player.health))
+for _, player in ipairs(WAYNE.game.snapshot().players) do
+    WAYNE.log(string.format("%s: %d HP", player.name, player.health))
 end
 ```
 
 ## Геометрические запросы
 
 ```lua
-local screen = vesta.game.world_to_screen({x=0, y=0, z=0})
-local hit = vesta.game.trace_ray(start_pos, end_pos)
-local damage = vesta.game.bomb_damage(position, site, eye_angles, ducked)
+local screen = WAYNE.game.world_to_screen({x=0, y=0, z=0})
+local hit = WAYNE.game.trace_ray(start_pos, end_pos)
+local damage = WAYNE.game.bomb_damage(position, site, eye_angles, ducked)
 ```
 
 `trace_ray` работает на уже построенном collision world и не читает память CS2.
 `bomb_damage` использует запечённую карту урона проекта.
 
 ```lua
-local path = vesta.game.predict_grenade(origin, velocity, "he")
-local pen = vesta.game.penetration_damage(eye, point, target.handle)
+local path = WAYNE.game.predict_grenade(origin, velocity, "he")
+local pen = WAYNE.game.penetration_damage(eye, point, target.handle)
 ```
 
 `predict_grenade` принимает `he`, `flash`, `smoke`, `molotov`, `incendiary` или
@@ -69,4 +69,4 @@ local pen = vesta.game.penetration_damage(eye, point, target.handle)
 `radar_overview(map_name, output_stem)` один раз извлекает штатный radar overview
 из локального VPK CS2, декодирует его в PNG внутри приватной директории
 данных активного скрипта и возвращает `pos_x`, `pos_y`, `scale`, размеры и данные
-нижнего слоя карты. В бинарник Vesta изображения карт не встраиваются.
+нижнего слоя карты. В бинарник WAYNE изображения карт не встраиваются.

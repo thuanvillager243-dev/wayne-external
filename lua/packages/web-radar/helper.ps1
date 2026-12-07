@@ -106,7 +106,7 @@ function Install-Cloudflared([string]$LocalUrl) {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $client = [Net.WebClient]::new()
         try {
-            $client.Headers.Add([Net.HttpRequestHeader]::UserAgent, 'Vesta-Web-Radar/1.0')
+            $client.Headers.Add([Net.HttpRequestHeader]::UserAgent, 'WAYNE-Web-Radar/1.0')
             $client.DownloadFile([Uri]$cloudflaredUrl, $cloudflaredPart)
         } finally { $client.Dispose() }
         Write-Status 'verifying-cloudflared' $LocalUrl '' "Cloudflare Tunnel $cloudflaredVersion"

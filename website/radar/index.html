@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Vesta Radar</title>
+<title>WAYNE Radar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 @font-face {
-  font-family: VestaWeapons;
+  font-family: WAYNEWeapons;
   src: url('weapon-icons.ttf') format('truetype');
   font-display: block;
 }
@@ -318,7 +318,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: VestaWeapons, sans-serif;
+  font-family: WAYNEWeapons, sans-serif;
   font-size: 13.5px;
   line-height: 16px;
   min-width: 14px;
@@ -623,7 +623,7 @@ const defaults = {
 };
 
 let stored = {};
-try { stored = JSON.parse(localStorage.getItem('vesta-radar-v4') || '{}') || {}; } catch {}
+try { stored = JSON.parse(localStorage.getItem('WAYNE-radar-v4') || '{}') || {}; } catch {}
 const prefs = { ...defaults, ...stored };
 
 for (const input of document.querySelectorAll('[data-setting]')) {
@@ -631,7 +631,7 @@ for (const input of document.querySelectorAll('[data-setting]')) {
   input[input.type === 'checkbox' ? 'checked' : 'value'] = prefs[key];
   input.addEventListener('input', () => {
     prefs[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
-    localStorage.setItem('vesta-radar-v4', JSON.stringify(prefs));
+    localStorage.setItem('WAYNE-radar-v4', JSON.stringify(prefs));
     updateRoster();
   });
 }
@@ -928,7 +928,7 @@ function drawProjectile(p, r) {
 
   const names = ['', 'hegrenade', 'flashbang', 'smokegrenade', 'molotov', 'molotov', 'decoy'],
         time = p.effect_remaining > 0 ? p.effect_remaining : p.remaining > 0 ? p.remaining : 0;
-  ctx.font = '400 13px VestaWeapons';
+  ctx.font = '400 13px WAYNEWeapons';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = c;
@@ -953,7 +953,7 @@ function drawBomb(r) {
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    ctx.font = '400 15px VestaWeapons';
+    ctx.font = '400 15px WAYNEWeapons';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = bombColor;

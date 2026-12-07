@@ -7,7 +7,7 @@ void world_sampler::seed_players_into(
 	std::uintptr_t local_pawn, std::uintptr_t local_controller,
 	int local_team, bool free_for_all, std::uintptr_t only_pawn, std::uintptr_t only_controller ) const
 {
-	VESTA_PERF_SCOPE( seed_targets_read );
+	WAYNE_PERF_SCOPE( seed_targets_read );
 	// This is the standalone-equivalent reader: it owns every target input used by
 	// seed evaluation and never consumes/publishes the normal ESP snapshot.
 	static const auto controller_pawn =

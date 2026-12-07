@@ -1,11 +1,11 @@
 
 
-local root = vesta.api.script_dir
-local runtime = vesta.api.data_dir
+local root = WAYNE.api.script_dir
+local runtime = WAYNE.api.data_dir
 local separator = package.config:sub(1, 1)
-local embedded_helper = rawget(_G, "__VESTA_WEB_RADAR_HELPER")
-local embedded_html = rawget(_G, "__VESTA_WEB_RADAR_HTML")
-local helper_relative = embedded_helper and ".vesta-web-radar-helper.ps1" or "helper.ps1"
+local embedded_helper = rawget(_G, "__WAYNE_WEB_RADAR_HELPER")
+local embedded_html = rawget(_G, "__WAYNE_WEB_RADAR_HTML")
+local helper_relative = embedded_helper and ".WAYNE-web-radar-helper.ps1" or "helper.ps1"
 local html_path = embedded_html and (runtime .. separator .. "web-radar.html")
     or (root .. separator .. "public" .. separator .. "index.html")
 local identity = tostring({}):match("0x(%x+)") or tostring(os.time())
@@ -55,7 +55,7 @@ local function ensure_weapon_font()
         existing:close()
         if size > 1024 then return true end
     end
-    local bytes = vesta.assets.weapon_font()
+    local bytes = WAYNE.assets.weapon_font()
     if type(bytes) ~= "string" or #bytes < 1024 then return false end
     local file = io.open(target, "wb")
     if not file then return false end
@@ -64,13 +64,13 @@ local function ensure_weapon_font()
     return true
 end
 
-vesta.ui.button("copy", "Copy link", "Starting...")
+WAYNE.ui.button("copy", "Copy link", "Starting...")
 
 local function set_copy_action(value)
 	value = tostring(value or "")
 	if value == copy_action then return end
 	copy_action = value
-	vesta.ui.button("copy", "Copy link", value)
+	WAYNE.ui.button("copy", "Copy link", value)
 end
 
 local function json_string(value)
@@ -168,7 +168,7 @@ local function prepare_overview(frame)
     effect_cache = {}
     overview = nil
     if map_name == "" then return end
-    local value, err = vesta.game.radar_overview(map_name, "overview-" .. map_name)
+    local value, err = WAYNE.game.radar_overview(map_name, "overview-" .. map_name)
     if not value then
         status = "Map unavailable: " .. tostring(err or map_name)
         set_copy_action("Map unavailable")
@@ -205,7 +205,7 @@ local function trajectory_json(frame, projectile)
 		number(origin.x), number(origin.y), number(origin.z), number(velocity.x),
 		number(velocity.y), number(velocity.z), kind)
 	if not cached or cached.signature ~= signature then
-		local predicted = vesta.game.predict_grenade(origin, velocity, kind, -1)
+		local predicted = WAYNE.game.predict_grenade(origin, velocity, kind, -1)
         local points = {}
         if predicted and predicted.valid then
             local source = predicted.points or {}
@@ -338,7 +338,7 @@ local function start_server()
 		return
 	end
     write_stop(); os.remove(status_path); os.remove(stop_path)
-    local started, launch_error = vesta.helpers.start(helper_relative,
+    local started, launch_error = WAYNE.helpers.start(helper_relative,
         {"-Root", root, "-Runtime", runtime, "-Session", session,
 		 "-HtmlFile", html_path})
     if not started then
@@ -350,13 +350,13 @@ local function start_server()
     set_copy_action("Starting...")
 end
 
-vesta.events.on("tick", function(delta)
+WAYNE.events.on("tick", function(delta)
     delta = math.max(0, math.min(number(delta, 0.016), 0.1))
     write_accumulator = write_accumulator + delta
     status_accumulator = status_accumulator + delta
     if os.clock() >= copy_feedback_until
-        and vesta.ui.consume("copy") and share_url:match('^https?://') then
-        if vesta.helpers.copy_text(share_url) then
+        and WAYNE.ui.consume("copy") and share_url:match('^https?://') then
+        if WAYNE.helpers.copy_text(share_url) then
             copy_feedback_until = os.clock() + 1.2
             set_copy_action("Copied")
         end
@@ -367,7 +367,7 @@ vesta.events.on("tick", function(delta)
     end
     if running and write_accumulator >= 0.05 then
         write_accumulator = write_accumulator % 0.05
-        local frame = vesta.game.radar_snapshot()
+        local frame = WAYNE.game.radar_snapshot()
         if frame then
             if normalize_map(frame.map) ~= map_name then prepare_overview(frame) end
             if number(frame.timestamp_us) >= next_write_us and not prime_one_trajectory(frame) then
@@ -378,5 +378,5 @@ vesta.events.on("tick", function(delta)
     end
 end)
 
-vesta.events.on("load", start_server)
-vesta.events.on("unload", write_stop)
+WAYNE.events.on("load", start_server)
+WAYNE.events.on("unload", write_stop)

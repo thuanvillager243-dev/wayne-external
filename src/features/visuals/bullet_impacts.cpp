@@ -1909,7 +1909,7 @@ namespace features::visuals {
 		const auto now = std::chrono::steady_clock::now( );
 		if ( now >= this->m_next_capture )
 		{
-			VESTA_PERF_SCOPE( bullet_feedback_capture );
+			WAYNE_PERF_SCOPE( bullet_feedback_capture );
 			this->m_next_capture = now + std::chrono::milliseconds( 8 );
 			this->capture_shot( );
 			this->collect_exact_impacts( );

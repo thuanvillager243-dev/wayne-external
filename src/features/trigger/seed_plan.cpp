@@ -11,7 +11,7 @@ namespace features::aimbot {
 		std::chrono::steady_clock::time_point now, bool memoize,
 		const simulation::seed_window::recoil_pair* snapshot_recoil )
 	{
-		VESTA_PERF_SCOPE( seed_plan_build );
+		WAYNE_PERF_SCOPE( seed_plan_build );
 		( void )host_session;
 		( void )now;
 		( void )memoize;

@@ -14,7 +14,7 @@ void write_startup_event(const char *event)
 	const DWORD length = ::GetTempPathW(MAX_PATH, path);
 	if (length == 0 || length >= MAX_PATH - 32)
 		return;
-	::wcscat_s(path, L"vesta");
+	::wcscat_s(path, L"WAYNE");
 	::CreateDirectoryW(path, nullptr);
 	::wcscat_s(path, L"\\elevation.log");
 
@@ -208,7 +208,7 @@ DWORD ui_access::elevate()
 	execute.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
 	execute.lpVerb = L"runas";
 	execute.lpFile = application_name.c_str();
-	execute.lpParameters = L"--vesta-elevated";
+	execute.lpParameters = L"--WAYNE-elevated";
 	execute.nShow = SW_SHOWNOACTIVATE;
 	if (!::ShellExecuteExW(&execute))
 		return ::GetLastError();

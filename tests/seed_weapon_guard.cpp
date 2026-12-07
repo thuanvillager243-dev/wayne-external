@@ -12,12 +12,12 @@ struct context {
 };
 int main() {
     const context a;
-    VESTA_CHECK(simulation::seed_weapon_consistent(a,a));
+    WAYNE_CHECK(simulation::seed_weapon_consistent(a,a));
     unsigned changes{};
     const auto reject=[&](auto member,auto value) {
         auto b=a;b.*member=value;
-        VESTA_CHECK(!simulation::seed_weapon_consistent(a,b));
-        VESTA_CHECK(!simulation::seed_weapon_consistent(b,a));
+        WAYNE_CHECK(!simulation::seed_weapon_consistent(a,b));
+        WAYNE_CHECK(!simulation::seed_weapon_consistent(b,a));
         ++changes;
     };
     reject(&context::player_tick,99); reject(&context::last_shot_time,1.0f);

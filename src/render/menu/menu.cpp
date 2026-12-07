@@ -139,7 +139,7 @@ void menu_t::draw()
     ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4{0, 0, 0, 0});
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, k_border_light);
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, k_text_muted);
-    ImGui::Begin("##vesta_native_menu", nullptr,
+    ImGui::Begin("##WAYNE_native_menu", nullptr,
                  ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoBackground |
                      ImGuiWindowFlags_NoSavedSettings);
 
@@ -159,6 +159,9 @@ void menu_t::draw()
     this->draw_sidebar();
     this->draw_content();
     ImGui::PopFont();
+
+    if (!trial_active())
+        draw_trial_expired_overlay(draw, min, max);
 
     ImGui::End();
 
@@ -185,7 +188,7 @@ void menu_t::draw_sidebar()
     const auto *brand = app::context().overlay.fonts().menu_brand_30;
     if (brand && brand->im_font)
     {
-        constexpr auto text = std::string_view{"VESTA"};
+        constexpr auto text = std::string_view{"WAYNE"};
         const auto brand_size = brand->font_size * 1.25f;
         float width{};
         for (const auto c : text)
@@ -217,6 +220,8 @@ void menu_t::draw_sidebar()
         if (i != 3)
             ImGui::Dummy({0.0f, 6.0f});
     }
+
+    draw_trial_countdown(draw, {min.x, max.y - 32.0f}, 240.0f);
 
     ImGui::EndChild();
 }

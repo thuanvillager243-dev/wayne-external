@@ -1,13 +1,13 @@
 # Game snapshot
 
-`vesta.game.snapshot()` returns the latest immutable frame, or `nil` before the
+`WAYNE.game.snapshot()` returns the latest immutable frame, or `nil` before the
 first frame is published. The same object is passed to the `frame` event.
 
 Top-level fields are `sequence`, `timestamp_us`, `connected`, `map`, `screen`,
 `camera`, `local_player`, `players`, `items`, `projectiles`, `spectators`, and
 `bomb`. `local_player.name` contains the sanitized nickname of the local player.
 
-`vesta.game.radar_snapshot()` returns a lightweight version of the same frame
+`WAYNE.game.radar_snapshot()` returns a lightweight version of the same frame
 for background exporters. It omits `screen`, spectators, bones, hitboxes, model
 paths, and other heavy ESP data while retaining camera/local-player state,
 basic player economy and loadout data, items, projectiles, and bomb state. Unlike
@@ -36,30 +36,30 @@ flags, and `fire_points` for the actual inferno boundary.
 local player carries it.
 
 ```lua
-for _, player in ipairs(vesta.game.snapshot().players) do
-    vesta.log(string.format("%s: %d HP", player.name, player.health))
+for _, player in ipairs(WAYNE.game.snapshot().players) do
+    WAYNE.log(string.format("%s: %d HP", player.name, player.health))
 end
 ```
 
 ## Geometry queries
 
 ```lua
-local screen = vesta.game.world_to_screen({x=0, y=0, z=0})
-local hit = vesta.game.trace_ray(start_pos, end_pos)
-local damage = vesta.game.bomb_damage(position, site, eye_angles, ducked)
+local screen = WAYNE.game.world_to_screen({x=0, y=0, z=0})
+local hit = WAYNE.game.trace_ray(start_pos, end_pos)
+local damage = WAYNE.game.bomb_damage(position, site, eye_angles, ducked)
 ```
 
-`trace_ray` uses the already-built collision world. `bomb_damage` uses Vesta's
+`trace_ray` uses the already-built collision world. `bomb_damage` uses WAYNE's
 baked bomb-damage map.
 
 ```lua
-local path = vesta.game.predict_grenade(origin, velocity, "he")
-local pen = vesta.game.penetration_damage(eye, point, target.handle)
+local path = WAYNE.game.predict_grenade(origin, velocity, "he")
+local pen = WAYNE.game.penetration_damage(eye, point, target.handle)
 ```
 
 `predict_grenade` accepts `he`, `flash`, `smoke`, `molotov`, `incendiary`, or
 `decoy` and returns path points, bounces, final position, and time. It shares the
-same collision world as Vesta's grenade prediction.
+same collision world as WAYNE's grenade prediction.
 
 `penetration_damage` creates an independent calculator from the published
 weapon context. With `target_handle` it returns damage, hitbox, distance, and
@@ -69,4 +69,4 @@ penetration state; without a target it evaluates the first penetration along
 `radar_overview(map_name, output_stem)` extracts the game's radar overview from
 the local CS2 VPK once, decodes it to PNG inside the active script's private data
 directory, and returns `pos_x`, `pos_y`, `scale`, dimensions, and lower-level map
-data. Map images are not embedded in Vesta.
+data. Map images are not embedded in WAYNE.

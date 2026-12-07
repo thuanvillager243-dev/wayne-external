@@ -23,26 +23,26 @@ struct menu_render_test_access {
         return true;
     }
     static void toggle_gpu(overlay_t& o) {
-        VESTA_CHECK(!o.m_chams_renderer_initialized && !o.m_chams_preview_initialized);
+        WAYNE_CHECK(!o.m_chams_renderer_initialized && !o.m_chams_preview_initialized);
         config::general_settings.use_gpu=true;
         o.ensure_gpu_effects();
-        VESTA_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
-        VESTA_CHECK(chams::g_renderer.ready());
+        WAYNE_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
+        WAYNE_CHECK(chams::g_renderer.ready());
         config::general_settings.use_gpu=false;
         o.ensure_gpu_effects();
-        VESTA_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
+        WAYNE_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
         config::general_settings.use_gpu=true;
         o.ensure_gpu_effects();
-        VESTA_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
+        WAYNE_CHECK(o.m_chams_renderer_initialized && o.m_chams_preview_initialized);
         std::cout << "gpu_runtime_toggle=PASS\n";
     }
     static void presentation(overlay_t& o) {
-        VESTA_CHECK(o.open_composition_swap_chain());
-        VESTA_CHECK(SUCCEEDED(o.m_composition_device->CreateVisual(&o.m_composition_visual)));
-        VESTA_CHECK(SUCCEEDED(o.m_composition_device->CreateTargetForHwnd(o.m_hwnd,TRUE,&o.m_composition_target)));
-        VESTA_CHECK(SUCCEEDED(o.m_composition_visual->SetContent(o.m_swap_chain)));
-        VESTA_CHECK(SUCCEEDED(o.m_composition_target->SetRoot(o.m_composition_visual)));
-        VESTA_CHECK(SUCCEEDED(o.m_composition_device->Commit()));
+        WAYNE_CHECK(o.open_composition_swap_chain());
+        WAYNE_CHECK(SUCCEEDED(o.m_composition_device->CreateVisual(&o.m_composition_visual)));
+        WAYNE_CHECK(SUCCEEDED(o.m_composition_device->CreateTargetForHwnd(o.m_hwnd,TRUE,&o.m_composition_target)));
+        WAYNE_CHECK(SUCCEEDED(o.m_composition_visual->SetContent(o.m_swap_chain)));
+        WAYNE_CHECK(SUCCEEDED(o.m_composition_target->SetRoot(o.m_composition_visual)));
+        WAYNE_CHECK(SUCCEEDED(o.m_composition_device->Commit()));
         o.m_presentation_attached=true;
     }
     static HRESULT present(overlay_t& o) {
@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
     timeBeginPeriod(1);
     ::SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
     const bool visuals=argc>3 && std::string_view(argv[3])=="visuals";
-    const bool debug_layer=GetEnvironmentVariableW(L"VESTA_TEST_NO_D3D_DEBUG",nullptr,0)==0;
+    const bool debug_layer=GetEnvironmentVariableW(L"WAYNE_TEST_NO_D3D_DEBUG",nullptr,0)==0;
     const auto mode=argc>1?std::string_view(argv[1]):std::string_view("hardware");
     const bool visible=mode=="present-visible";
     const bool full=mode=="present-full" || visible;
@@ -79,10 +79,10 @@ int main(int argc, char** argv) {
     ::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     config::apply_default_config();
     if(live) {
-        VESTA_CHECK(app::context().process.attach(L"cs2.exe"));
-        VESTA_CHECK(app::context().modules.discover(app::context().process));
-        VESTA_CHECK(app::context().addresses.initialize());
-        VESTA_CHECK(game::fields().initialize());
+        WAYNE_CHECK(app::context().process.attach(L"cs2.exe"));
+        WAYNE_CHECK(app::context().modules.discover(app::context().process));
+        WAYNE_CHECK(app::context().addresses.initialize());
+        WAYNE_CHECK(game::fields().initialize());
         config::storage.read_cache();
         config::general_settings.auto_accept=false;
         config::publish_runtime_snapshot();
@@ -102,23 +102,23 @@ int main(int argc, char** argv) {
     config::general_settings.auto_accept=false;
     if(full) std::thread(app::workers::game).detach();
     const auto instance=GetModuleHandleW(nullptr);
-    WNDCLASSW wc{};wc.lpfnWndProc=DefWindowProcW;wc.hInstance=instance;wc.lpszClassName=L"Vesta.Menu.Render.Test";
-    VESTA_CHECK(RegisterClassW(&wc));
+    WNDCLASSW wc{};wc.lpfnWndProc=DefWindowProcW;wc.hInstance=instance;wc.lpszClassName=L"WAYNE.Menu.Render.Test";
+    WAYNE_CHECK(RegisterClassW(&wc));
     HWND window=CreateWindowExW(visible?(WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOREDIRECTIONBITMAP):0,
-        wc.lpszClassName,L"Vesta diagnostic menu test",visible?WS_POPUP:WS_OVERLAPPEDWINDOW,
+        wc.lpszClassName,L"WAYNE diagnostic menu test",visible?WS_POPUP:WS_OVERLAPPEDWINDOW,
         0,0,1920,1080,nullptr,nullptr,instance,nullptr);
-    VESTA_CHECK(window);
+    WAYNE_CHECK(window);
     auto& o=app::context().overlay;
-    VESTA_CHECK(menu_render_test_access::initialize(o,window,hardware));
+    WAYNE_CHECK(menu_render_test_access::initialize(o,window,hardware));
     if(mode=="toggle-gpu") menu_render_test_access::toggle_gpu(o);
     using Microsoft::WRL::ComPtr;
     ComPtr<ID3D11InfoQueue> queue;
-    if(debug_layer) VESTA_CHECK(SUCCEEDED(o.device()->QueryInterface(IID_PPV_ARGS(&queue))));
+    if(debug_layer) WAYNE_CHECK(SUCCEEDED(o.device()->QueryInterface(IID_PPV_ARGS(&queue))));
     D3D11_TEXTURE2D_DESC desc{};desc.Width=1920;desc.Height=1080;desc.MipLevels=desc.ArraySize=1;
     desc.Format=DXGI_FORMAT_B8G8R8A8_UNORM;desc.SampleDesc.Count=1;desc.BindFlags=D3D11_BIND_RENDER_TARGET;
     ComPtr<ID3D11Texture2D> target;ComPtr<ID3D11RenderTargetView> rtv;
-    VESTA_CHECK(SUCCEEDED(o.device()->CreateTexture2D(&desc,nullptr,&target)));
-    VESTA_CHECK(SUCCEEDED(o.device()->CreateRenderTargetView(target.Get(),nullptr,&rtv)));
+    WAYNE_CHECK(SUCCEEDED(o.device()->CreateTexture2D(&desc,nullptr,&target)));
+    WAYNE_CHECK(SUCCEEDED(o.device()->CreateRenderTargetView(target.Get(),nullptr,&rtv)));
     // Offscreen rendering; no input gateway or application workers.
     if(presenting) menu_render_test_access::presentation(o);
     if(visible) {

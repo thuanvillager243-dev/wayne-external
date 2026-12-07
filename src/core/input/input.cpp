@@ -304,7 +304,7 @@ namespace platform::windows {
 		const auto key = gateway->m_gate_key.load( std::memory_order_relaxed );
 		const bool enabled = gateway->m_primary_gate_enabled.load( std::memory_order_relaxed );
 		const bool injected = ( event.flags & LLKHF_INJECTED ) != 0;
-#if defined(VESTA_WINDOWED_PROFILE) && VESTA_WINDOWED_PROFILE
+#if defined(WAYNE_WINDOWED_PROFILE) && WAYNE_WINDOWED_PROFILE
 		constexpr ULONG_PTR diagnostic_physical_tag{ 0x5645535441544553ull };
 		const bool physical = !injected || event.dwExtraInfo == diagnostic_physical_tag;
 #else

@@ -8,5 +8,5 @@ document.querySelectorAll('.code-block').forEach(block => {
   });
 });
 document.querySelectorAll('[data-doc-language]').forEach(link => link.addEventListener('click', () => {
-  localStorage.setItem('vesta-language', link.dataset.docLanguage);
+  localStorage.setItem('WAYNE-language', link.dataset.docLanguage);
 }));

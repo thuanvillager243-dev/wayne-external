@@ -1,0 +1,5 @@
+#include <winres.h>
+
+101 ICON "wayne-logo.ico"
+
+

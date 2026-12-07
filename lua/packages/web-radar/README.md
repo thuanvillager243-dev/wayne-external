@@ -1,16 +1,16 @@
-# Vesta Web Radar
+# WAYNE Web Radar
 
-An original opt-in example built only on the documented Vesta Lua API. It does
+An original opt-in example built only on the documented WAYNE Lua API. It does
 not copy code or assets from `cs2_webradar-main(1)`.
 
-The distributable artifact is the single file `scripts/Vesta Web Radar.lua`. A user
-only copies that file into Vesta's Lua scripts directory. On activation it
-extracts its pinned helper and frontend into Vesta-managed temporary locations;
+The distributable artifact is the single file `scripts/WAYNE Web Radar.lua`. A user
+only copies that file into WAYNE's Lua scripts directory. On activation it
+extracts its pinned helper and frontend into WAYNE-managed temporary locations;
 no companion download, manifest or manual installation step is required.
 The files in this directory are the maintainable development sources. Run
 `package-single-file.ps1` after changing them to regenerate the artifact.
 
-Enable **Lua API** and **Vesta Web Radar**. The script card contains only the
+Enable **Lua API** and **WAYNE Web Radar**. The script card contains only the
 runtime toggle; while it is enabled the card expands by one row with **Copy
 link**. The button changes to **Copied** briefly after a successful clipboard
 operation. No popup or diagnostic controls are exposed in the product menu.
@@ -18,15 +18,15 @@ operation. No popup or diagnostic controls are exposed in the product menu.
 The browser receives a compact 20 Hz snapshot with both teams, economy, armor,
 defuse kits, full loadouts, projectiles, effect lifetimes, predicted trajectories,
 inferno bounds, bomb state, and camera state. The script polls
-`vesta.game.radar_snapshot()` instead of subscribing to the full
+`WAYNE.game.radar_snapshot()` instead of subscribing to the full
 60 Hz `frame` event. Bones, hitboxes, screen-space ESP data and spectators are
 never materialized as Lua tables for this exporter. JSON generation and file
 publication run on the script's below-normal worker, never on the presentation
 thread.
 
-The background is not reconstructed with thousands of collision traces: Vesta reads
+The background is not reconstructed with thousands of collision traces: WAYNE reads
 the official overview from the user's local read-only CS2 VPK and decodes it once
-into the script's `%TEMP%` cache. No Valve map image is embedded in Vesta or in
+into the script's `%TEMP%` cache. No Valve map image is embedded in WAYNE or in
 this package.
 
 The responsive broadcast-style page contains the map, T/CT economy rosters, a
@@ -35,7 +35,7 @@ private to the viewer and persist in the browser's local storage.
 
 Security and networking:
 
-- `vesta.exe` links no networking API; only this enabled package launches a
+- `WAYNE.exe` links no networking API; only this enabled package launches a
   helper;
 - the HTTP listener binds to `127.0.0.1` and every run generates a 192-bit URL
   token;

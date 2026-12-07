@@ -4,10 +4,10 @@ Lua operates on the same serialized tree as a `.cfg` file:
 `combat_global`, `combat_overrides`, `esp`, and `misc`.
 
 ```lua
-local enabled = vesta.config.get("esp.m_player.enabled")
-vesta.config.set("esp.m_player.enabled", true)
+local enabled = WAYNE.config.get("esp.m_player.enabled")
+WAYNE.config.set("esp.m_player.enabled", true)
 
-vesta.config.patch({
+WAYNE.config.patch({
     ["esp.m_player.enabled"] = true,
     ["misc.m_event_log.enabled"] = true
 })

@@ -17,7 +17,7 @@ inline void runtime_event(std::string_view component, std::string_view state) no
         const auto count = ::GetTempPathW(MAX_PATH, temporary);
         if (!count || count >= MAX_PATH)
             return;
-        const auto directory = std::filesystem::path(temporary) / L"vesta";
+        const auto directory = std::filesystem::path(temporary) / L"WAYNE";
         std::error_code error;
         std::filesystem::create_directories(directory, error);
         if (error)

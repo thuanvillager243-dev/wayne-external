@@ -5,7 +5,7 @@
 #include <utility>
 
 template <typename T>
-inline void vesta_check(T&& condition, const char* expression, const char* file, const int line)
+inline void WAYNE_check(T&& condition, const char* expression, const char* file, const int line)
 {
     if (static_cast<bool>(std::forward<T>(condition)))
         return;
@@ -14,4 +14,4 @@ inline void vesta_check(T&& condition, const char* expression, const char* file,
     std::exit(EXIT_FAILURE);
 }
 
-#define VESTA_CHECK(expression) vesta_check((expression), #expression, __FILE__, __LINE__)
+#define WAYNE_CHECK(expression) WAYNE_check((expression), #expression, __FILE__, __LINE__)

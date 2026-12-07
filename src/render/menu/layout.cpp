@@ -62,7 +62,7 @@ void synchronize_menu_palette()
     for (auto *current = window; current; current = current->ParentWindow)
     {
         const auto name = std::string_view{current->Name ? current->Name : ""};
-        if (name == "##vesta_native_menu" || name == "##esp_visual_editor")
+        if (name == "##WAYNE_native_menu" || name == "##esp_visual_editor")
             return true;
     }
     return false;

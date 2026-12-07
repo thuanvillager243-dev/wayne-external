@@ -7,7 +7,7 @@ int main()
 {
     using namespace game::detail;
     unsigned cases{};
-    auto check=[&](bool value){++cases;VESTA_CHECK(value);};
+    auto check=[&](bool value){++cases;WAYNE_CHECK(value);};
     const snapshot_epoch remote{0x20000,0x30000,-1,436.375f};
     check(same_epoch(remote,remote));
     auto changed=remote;changed.client_tick=120;
@@ -36,7 +36,7 @@ int main()
         const auto value=read_epoch(0x10000,offsets,reader);
         check(failure<0 ? value && same_epoch(remote,*value) : !value);
     }
-    const auto forbidden=[](auto,auto*,auto){VESTA_CHECK(false);return false;};
+    const auto forbidden=[](auto,auto*,auto){WAYNE_CHECK(false);return false;};
     check(!read_epoch(0,offsets,forbidden));
     check(!read_epoch(0x10000,{},forbidden));
     std::cout<<"snapshot_epoch cases="<<cases<<" PASS\n";
