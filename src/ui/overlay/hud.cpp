@@ -27,7 +27,7 @@ constexpr ImU32 k_wm_bg_solid = IM_COL32(13, 13, 18, 226);
 constexpr ImU32 k_wm_text = IM_COL32(248, 248, 242, 255);
 constexpr ImU32 k_wm_muted = IM_COL32(150, 150, 160, 255);
 
-constexpr const char* k_wm_brand = "VESTA";
+constexpr const char* k_wm_brand = "WAYNE";
 
 enum class stat_icon
 {

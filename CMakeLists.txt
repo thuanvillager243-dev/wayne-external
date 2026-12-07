@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
-project(vesta VERSION 1.2.5 LANGUAGES C CXX)
+project(WayneExternal VERSION 1.2.5 LANGUAGES C CXX)
+
+if(NOT DEFINED VESTA_OUTPUT_NAME)
+    set(VESTA_OUTPUT_NAME "Wayne External")
+endif()
+
+set(WAYNE_SUPABASE_URL "https://uxarlxvjblidspthiodh.supabase.co" CACHE STRING "Public Supabase project URL")
+set(WAYNE_SUPABASE_ANON_KEY "sb_publishable_dNJDc3Qy5vJCvbL4OPefRQ_frP9VwTO" CACHE STRING "Public Supabase publishable key")
+set(WAYNE_LICENSE_SIGNING_PUBLIC_KEY "MCowBQYDK2VwAyEAC5r21wpzqi5yCxggO9bHiEKnTWnwYMF2QYkE/+JnjYg=" CACHE STRING "Base64 Ed25519 license signing public key (SPKI)")
 
 # Lua (compiled as C) reports errors with longjmp through Vesta's C++ API functions. With /EHsc MSVC assumes that
 # extern "C" functions never throw and skips the destructors of those frames, leaving locks held and memory leaked;
@@ -11,6 +19,7 @@ endif()
 # Dear ImGui, unmodified upstream v1.92.3, fetched at configure time into the dependency cache (build/_deps), not
 # kept in the source tree. The tag is only a convenient name: the commit it resolves to is verified below.
 include(FetchContent)
+include(CTest)
 set(VESTA_IMGUI_COMMIT bf75bfec48fc00f532af8926130b70c0e26eb099)
 FetchContent_Declare(imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
@@ -177,6 +186,8 @@ set(vesta_sources
     # system
     src/diagnostics/log.cpp
     src/diagnostics/performance.cpp
+    src/system/ed25519_verify.cpp
+    src/system/trial.cpp
 
     # local Lua scripting (no network API is linked into the product)
     src/scripting/runtime.cpp
@@ -274,12 +285,16 @@ if(MSVC)
     target_compile_options(vesta_mesh_file PRIVATE /utf-8 /W4)
 endif()
 
-add_executable(${PROJECT_NAME} ${vesta_sources})
+add_executable(${PROJECT_NAME} ${vesta_sources} src/resources/wayne.rc)
 target_link_libraries(${PROJECT_NAME} PRIVATE vesta_diagnostics vesta_storage vesta_mesh_file)
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/resources/wayne-logo.png"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/wayne-logo.png")
 # The product is an ordinary user process: no elevation request, no UIAccess, no token changes.
 set(VESTA_MANIFEST_LEVEL "asInvoker")
 set(VESTA_MANIFEST_UIACCESS "false")
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${VESTA_OUTPUT_NAME}" PDB_NAME "${VESTA_OUTPUT_NAME}")
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${VESTA_OUTPUT_NAME}" PDB_NAME "Wayne_External")
 
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/stdafx.hpp)
 
@@ -305,6 +320,9 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     IMGUI_USE_WCHAR32
     # ImVec2/ImVec4 arithmetic operators (upstream's own opt-in macro, previously set by editing imconfig.h).
     IMGUI_DEFINE_MATH_OPERATORS
+    WAYNE_SUPABASE_URL="${WAYNE_SUPABASE_URL}"
+    WAYNE_SUPABASE_ANON_KEY="${WAYNE_SUPABASE_ANON_KEY}"
+    WAYNE_LICENSE_SIGNING_PUBLIC_KEY="${WAYNE_LICENSE_SIGNING_PUBLIC_KEY}"
     $<$<CONFIG:Debug>:VESTA_ENABLE_CONSOLE=1>
     $<$<NOT:$<CONFIG:Debug>>:VESTA_ENABLE_CONSOLE=0>
     $<$<CONFIG:Debug>:VESTA_SHOT_TRACE_ENABLED=1>
@@ -316,7 +334,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 )
 
 if(WIN32)
-    target_link_libraries(${PROJECT_NAME} PRIVATE d3d11 d3dcompiler windowscodecs ole32 dxgi dwmapi dcomp winmm xaudio2 ntdll comdlg32 advapi32 shell32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE d3d11 d3dcompiler windowscodecs ole32 dxgi dwmapi dcomp winmm xaudio2 ntdll comdlg32 advapi32 shell32 winhttp comctl32 crypt32)
 endif()
 
 if(MSVC)
@@ -335,7 +353,7 @@ if(MSVC)
         $<$<CONFIG:Release>:/LTCG;/OPT:REF;/OPT:ICF;/DEBUG:FULL>
         $<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS>
         $<$<CONFIG:Release>:/ENTRY:mainCRTStartup>
-        $<$<CONFIG:Release>:/PDBALTPATH:vesta.pdb>
+        $<$<CONFIG:Release>:/PDBALTPATH:Wayne_External.pdb>
     )
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE
@@ -433,3 +451,44 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(nlohmann_json)
 target_link_libraries(${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
+
+FetchContent_Declare(
+    ed25519
+    GIT_REPOSITORY https://github.com/orlp/ed25519.git
+    GIT_TAG b1f19fab4aebe607805620d25a5e42566ce46a0e
+    GIT_SHALLOW FALSE
+)
+FetchContent_GetProperties(ed25519)
+if(NOT ed25519_POPULATED)
+    if(POLICY CMP0169)
+        cmake_policy(PUSH)
+        cmake_policy(SET CMP0169 OLD)
+    endif()
+    FetchContent_Populate(ed25519)
+    if(POLICY CMP0169)
+        cmake_policy(POP)
+    endif()
+endif()
+add_library(wayne_ed25519 STATIC
+    ${ed25519_SOURCE_DIR}/src/fe.c
+    ${ed25519_SOURCE_DIR}/src/ge.c
+    ${ed25519_SOURCE_DIR}/src/sc.c
+    ${ed25519_SOURCE_DIR}/src/sha512.c
+    ${ed25519_SOURCE_DIR}/src/verify.c
+)
+target_include_directories(wayne_ed25519 PUBLIC ${ed25519_SOURCE_DIR}/src)
+target_compile_definitions(wayne_ed25519 PRIVATE ED25519_NO_SEED)
+target_link_libraries(${PROJECT_NAME} PRIVATE wayne_ed25519)
+
+if(BUILD_TESTING AND WIN32)
+    add_executable(wayne_ed25519_verify_test
+        tests/ed25519_verify.cpp
+        src/system/ed25519_verify.cpp
+    )
+    target_include_directories(wayne_ed25519_verify_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${ed25519_SOURCE_DIR}/src
+    )
+    target_link_libraries(wayne_ed25519_verify_test PRIVATE wayne_ed25519 crypt32)
+    add_test(NAME wayne_ed25519_verify COMMAND wayne_ed25519_verify_test)
+endif()

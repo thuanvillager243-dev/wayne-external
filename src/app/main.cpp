@@ -20,6 +20,10 @@
 #include <simulation/shot_trace.hpp>
 #include <app/trace_session.hpp>
 #include <scripting/runtime.hpp>
+#include <system/trial.hpp>
+#include <shellapi.h>
+#include <cstdlib>
+#include <string_view>
 
 namespace
 {
@@ -29,8 +33,8 @@ int fail_startup(app::startup_failure failure)
     std::wstring message{text.what};
     message += L"\n\n";
     message += text.action;
-    message += L"\n\nDetails: %TEMP%\\vesta\\logs";
-    ::MessageBoxW(nullptr, message.c_str(), L"Vesta", MB_OK | MB_ICONERROR);
+    message += L"\n\nDetails: %TEMP%\\WAYNE\\logs";
+    ::MessageBoxW(nullptr, message.c_str(), L"WAYNE", MB_OK | MB_ICONERROR);
     return 1;
 }
 
@@ -56,8 +60,8 @@ int run(int argc, char** argv)
         diagnostics::emit(diagnostics::event::startup_instance_failed, diagnostics::severity::error,
                           diagnostics::code_domain::win32, instance.error());
         const auto message =
-            std::format(L"Vesta could not initialize its single-instance guard (Win32 {}).", instance.error());
-        ::MessageBoxW(nullptr, message.c_str(), L"Vesta startup", MB_OK | MB_ICONERROR);
+            std::format(L"WAYNE could not initialize its single-instance guard (Win32 {}).", instance.error());
+        ::MessageBoxW(nullptr, message.c_str(), L"WAYNE startup", MB_OK | MB_ICONERROR);
         return 1;
     }
 
@@ -79,9 +83,9 @@ int run(int argc, char** argv)
                           diagnostics::code_domain::mode, static_cast<std::uint32_t>(storage.stage));
         wchar_t message[256]{};
         std::swprintf(message, std::size(message),
-                      L"Vesta user data initialization failed (stage %u, code %lu). Original files were preserved.",
+                      L"WAYNE user data initialization failed (stage %u, code %lu). Original files were preserved.",
                       static_cast<unsigned>(storage.stage), static_cast<unsigned long>(storage.error));
-        ::MessageBoxW(nullptr, message, L"Vesta user data", MB_OK | MB_ICONERROR);
+        ::MessageBoxW(nullptr, message, L"WAYNE user data", MB_OK | MB_ICONERROR);
         return 1;
     }
     diagnostics::emit(diagnostics::event::startup_storage_ready);
@@ -182,6 +186,64 @@ int run(int argc, char** argv)
 int main(int argc, char** argv)
 {
     ::SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+    trial::register_activation_uri();
+    const std::string activation_code = trial::activation_code_from_args(argc, argv);
+    if (!activation_code.empty())
+    {
+        const auto exchanged = trial::desktop_exchange(activation_code);
+        if (!exchanged.active)
+        {
+            ::ShellExecuteW(nullptr, L"open", L"https://serverwayne.vercel.app/", nullptr, nullptr, SW_SHOWNORMAL);
+            trial::show_activation_window(exchanged);
+            return 0;
+        }
+        const auto validated = trial::desktop_validate(exchanged.license_id);
+        if (!validated.active)
+        {
+            ::ShellExecuteW(nullptr, L"open", L"https://serverwayne.vercel.app/dashboard", nullptr, nullptr, SW_SHOWNORMAL);
+            trial::show_activation_window(validated);
+            return 0;
+        }
+        if (!trial::restart_after_activation())
+        {
+            auto restart_error = validated;
+            restart_error.active = false;
+            restart_error.invalid = true;
+            restart_error.message = "License activated, but Wayne could not restart.";
+            trial::show_activation_window(restart_error);
+        }
+        return 0;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--license-restarted")
+    {
+        char* end{};
+        const unsigned long parent_id = std::strtoul(argv[2], &end, 10);
+        if (end != argv[2] && *end == '\0')
+        {
+            if (const HANDLE parent = ::OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(parent_id)))
+            {
+                ::WaitForSingleObject(parent, INFINITE);
+                ::CloseHandle(parent);
+            }
+        }
+    }
+    if (trial::saved_key().empty() && trial::saved_license_id().empty())
+    {
+        trial::status server_license{};
+        server_license.invalid = true;
+        server_license.message = "Sign in on the WAYNE server to obtain a license.";
+        ::ShellExecuteW(nullptr, L"open", L"https://serverwayne.vercel.app/", nullptr, nullptr, SW_SHOWNORMAL);
+        trial::show_activation_window(server_license);
+        return 0;
+    }
+    const auto license = trial::check();
+    if (!license.active || license.expired || license.revoked || license.invalid || license.network_error)
+    {
+        ::ShellExecuteW(nullptr, L"open", L"https://serverwayne.vercel.app/", nullptr, nullptr, SW_SHOWNORMAL);
+        trial::show_activation_window(license);
+        return 0;
+    }
+
     auto& journal = diagnostics::process_journal();
     if (!journal.start())
         diagnostics::process_log().warning("[startup] the journal cannot write its files; events are not recorded");
@@ -214,14 +276,14 @@ int main(int argc, char** argv)
         diagnostics::emit(diagnostics::event::bootstrap_exception, diagnostics::severity::error,
                           diagnostics::code_domain::system, static_cast<std::uint32_t>(error.code().value()));
         wchar_t message[160]{};
-        std::swprintf(message, std::size(message), L"Vesta initialization failed (system error %d).",
+        std::swprintf(message, std::size(message), L"WAYNE initialization failed (system error %d).",
                       error.code().value());
-        ::MessageBoxW(nullptr, message, L"Vesta startup", MB_OK | MB_ICONERROR);
+        ::MessageBoxW(nullptr, message, L"WAYNE startup", MB_OK | MB_ICONERROR);
     }
     catch (...)
     {
         diagnostics::emit(diagnostics::event::bootstrap_exception, diagnostics::severity::error);
-        ::MessageBoxW(nullptr, L"Vesta initialization failed. Resources were released.", L"Vesta startup",
+        ::MessageBoxW(nullptr, L"WAYNE initialization failed. Resources were released.", L"WAYNE startup",
                       MB_OK | MB_ICONERROR);
     }
     return result;

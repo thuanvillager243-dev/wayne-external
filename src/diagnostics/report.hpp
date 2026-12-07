@@ -19,5 +19,5 @@ struct report_result
                                           const std::filesystem::path& destination_directory,
                                           std::string_view summary) noexcept;
 
-inline constexpr std::string_view report_file_name = "vesta-report.txt";
+inline constexpr std::string_view report_file_name = "wayne-report.txt";
 }

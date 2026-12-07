@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src=".github/assets/vesta-visuals.png" alt="Vesta Visuals menu" width="100%">
+<img src="src/resources/wayne-logo.png" alt="WAYNE logo" width="180">
 
-Vesta is a configurable Windows x64 project with combat assistance, a complete
+WAYNE is a configurable Windows x64 project with combat assistance, a complete
 visual system, movement tools, grenade lineups, an in-game radar, and a
 sandboxed Lua API. The native client stays external: no injection and no driver.
 
 **A feature-complete external cheat for Counter-Strike 2.**
 
 <p>
-  <a href="https://github.com/Read1dno/vesta/releases/latest"><img src=".github/assets/icon-download.svg" width="16" height="16" alt=""> <strong>Download</strong></a>
+  <a href="https://github.com/thuanvillager243-dev/wayne-external/releases/latest"><img src=".github/assets/icon-download.svg" width="16" height="16" alt=""> <strong>Download</strong></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://read1dno.github.io/vesta/"><img src=".github/assets/icon-website.svg" width="16" height="16" alt=""> <strong>Website</strong></a>
+  <a href="https://read1dno.github.io/WAYNE/"><img src=".github/assets/icon-website.svg" width="16" height="16" alt=""> <strong>Website</strong></a>
   &nbsp;&nbsp;&nbsp;
   <a href="lua/docs/en/README.md"><img src=".github/assets/icon-docs.svg" width="16" height="16" alt=""> <strong>Lua API</strong></a>
 </p>
@@ -20,20 +20,23 @@ sandboxed Lua API. The native client stays external: no injection and no driver.
 
 ## Quick start
 
-1. Download [`vesta.exe`](https://github.com/Read1dno/vesta/releases/latest).
+1. Download [`Wayne External.exe`](https://github.com/thuanvillager243-dev/wayne-external/releases/latest).
 2. Start Counter-Strike 2.
-3. Run `vesta.exe`.
-4. Press `Insert` to open the menu. Press `End` to close Vesta.
+3. Run `Wayne External.exe`.
+4. Press `Insert` to open the menu. Press `End` to close WAYNE.
 
 That is all you need. Profiles are managed from **Misc → Configs**. On a compact
-keyboard, change the menu and exit keys in `%TEMP%\vesta\configs\hotkeys.cfg`, then
-restart Vesta.
+keyboard, change the menu and exit keys in `%TEMP%\WAYNE\configs\hotkeys.cfg`, then
+restart WAYNE.
+
+WAYNE requires an active server-issued license. Sign in or manage activation at
+the [WAYNE account page](https://serverwayne.vercel.app/).
 
 ## Important
 
 > [!CAUTION]
 > **Lua scripts.** Do not download or run scripts from unverified sources.
-> Reviewed Vesta scripts are published only in this repository. The sandbox
+> Reviewed WAYNE scripts are published only in this repository. The sandbox
 > limits what scripts can do, but it does not guarantee their safety. Run only
 > scripts you wrote yourself or downloaded from the official repository.
 
@@ -164,7 +167,7 @@ Open a section only when you need its settings.
   storage, UI controls, drawing, and immutable game snapshots.
 - Read the [API documentation](lua/docs/en/README.md) or browse the
   [script directory](lua/scripts).
-- [Vesta Web Radar](lua/scripts/Vesta%20Web%20Radar.lua) is distributed as one
+- [WAYNE Web Radar](lua/scripts/Vesta%20Web%20Radar.lua) is distributed as one
   portable Lua file. Its Cloudflare tunnel requires a VPN in Russia.
 
 </details>
@@ -186,7 +189,7 @@ published with signed build provenance. Verify a downloaded executable with
 [GitHub CLI](https://cli.github.com/):
 
 ```powershell
-gh attestation verify .\vesta.exe --repo Read1dno/vesta
+gh attestation verify '.\Wayne External.exe' --repo thuanvillager243-dev/wayne-external
 ```
 
 <details>
@@ -200,21 +203,21 @@ cmake --preset release
 cmake --build --preset release --parallel
 ```
 
-The executable is written to `build/bin/vesta.exe`. CMake downloads the pinned
+The executable is written to `build/release/out/Wayne External.exe`. CMake downloads the pinned
 third-party dependencies (Dear ImGui, Lua, FreeType, meshoptimizer, LZ4, Zstandard,
-nlohmann/json) unmodified during the first configure; the repository vendors none
-of them.
+nlohmann/json, and the Ed25519 verifier) during the first configure; the repository
+vendors none of them.
 
 </details>
 
 ## Help and development
 
-- Found a reproducible problem? [Report a bug](https://github.com/Read1dno/vesta/issues/new?template=bug-report.yml).
-- Have a focused idea? [Request a feature](https://github.com/Read1dno/vesta/issues/new?template=feature-request.yml).
+- Found a reproducible problem? [Report a bug](https://github.com/thuanvillager243-dev/wayne-external/issues/new?template=bug-report.yml).
+- Have a focused idea? [Request a feature](https://github.com/thuanvillager243-dev/wayne-external/issues/new?template=feature-request.yml).
 - Want to submit a change? Read [Contributing](.github/CONTRIBUTING.md).
 - Community discussion lives in the [UnknownCheats thread](https://www.unknowncheats.me/forum/counter-strike-2-a/764247-vesta-external.html).
 
-After a CS2 update, use the latest Vesta build before reporting changed offsets
+After a CS2 update, use the latest WAYNE build before reporting changed offsets
 or signatures.
 
 ## License
@@ -227,6 +230,6 @@ terms of the software you use it with.
 
 <div align="center">
 
-[Website](https://read1dno.github.io/vesta/) · [UnknownCheats](https://www.unknowncheats.me/forum/counter-strike-2-a/764247-vesta-external.html) · [Telegram](https://t.me/readidno)
+[Website](https://read1dno.github.io/WAYNE/) · [UnknownCheats](https://www.unknowncheats.me/forum/counter-strike-2-a/764247-WAYNE-external.html) · [Telegram](https://t.me/readidno)
 
 </div>

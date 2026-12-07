@@ -2,7 +2,6 @@ name: Build
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -15,12 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Configure
-        run: cmake --preset release
+        run: cmake --preset release -DBUILD_TESTING=ON
       - name: Build
         run: cmake --build --preset release --parallel
+      - name: Test
+        run: ctest --test-dir build/release -C Release --output-on-failure
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: vesta-windows-x64
-          path: build/bin/vesta.exe
+          name: Wayne-External-windows-x64
+          path: build/release/out/Wayne External.exe
           if-no-files-found: error

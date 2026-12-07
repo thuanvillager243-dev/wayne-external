@@ -25,7 +25,7 @@ jobs:
             throw "Unexpected release tag: $tag"
           }
           if ($tag -eq '1.2.5') {
-            if (-not (Select-String -Quiet -LiteralPath 'CMakeLists.txt' -Pattern '^project\(vesta VERSION 1\.2\.5 ')) {
+            if (-not (Select-String -Quiet -LiteralPath 'CMakeLists.txt' -Pattern '^project\(WayneExternal VERSION 1\.2\.5 ')) {
               throw "Project version must match release tag $tag."
             }
             if (-not (Test-Path -LiteralPath ".github/release-notes/$tag.md" -PathType Leaf)) {
@@ -34,13 +34,15 @@ jobs:
           }
       # Every third-party library is downloaded at configure time from its pinned upstream release.
       - name: Configure
-        run: cmake --preset release
+        run: cmake --preset release -DBUILD_TESTING=ON
       - name: Build
         run: cmake --build --preset release --parallel
+      - name: Test
+        run: ctest --test-dir build/release -C Release --output-on-failure
       - name: Attest GitHub Actions build
         uses: actions/attest@v4
         with:
-          subject-path: build/bin/vesta.exe
+          subject-path: build/release/out/Wayne External.exe
       - name: Publish immutable GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,7 +50,7 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           # The release carries the executable and nothing else.
-          $asset = "build/bin/vesta.exe"
+          $asset = "build/release/out/Wayne External.exe"
           $sha256 = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
 
           $repositoryUrl = "${{ github.server_url }}/${{ github.repository }}"
@@ -56,7 +58,7 @@ jobs:
           $verificationNotes = @(
             "## Verified GitHub Actions build"
             ""
-            "The attached vesta.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
+            "The attached Wayne External.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
             ""
             "Build: [$($env:GITHUB_SHA.Substring(0, 7))]($repositoryUrl/commit/$env:GITHUB_SHA) · [GitHub Actions run]($runUrl)"
             ""
@@ -65,7 +67,7 @@ jobs:
             "Verify the downloaded binary with GitHub CLI:"
             ""
             '```powershell'
-            "gh attestation verify .\\vesta.exe --repo ${{ github.repository }}"
+            "gh attestation verify '.\\Wayne External.exe' --repo ${{ github.repository }}"
             '```'
             ""
             "License and third-party notices: [LICENSE]($repositoryUrl/blob/$tag/LICENSE) · [THIRD_PARTY_NOTICES.md]($repositoryUrl/blob/$tag/THIRD_PARTY_NOTICES.md)"
@@ -88,20 +90,20 @@ jobs:
             }
             # A draft left by an earlier run may hold other files; the published release must contain only the exe.
             $stale = @((gh release view $tag --json assets | ConvertFrom-Json).assets | ForEach-Object { $_.name } |
-              Where-Object { $_ -ne "vesta.exe" })
+              Where-Object { $_ -ne "Wayne External.exe" })
             foreach ($name in $stale) {
               gh release delete-asset $tag $name --yes
               if ($LASTEXITCODE -ne 0) { throw "Failed to remove $name from the draft release." }
             }
             gh release upload $tag $asset --clobber
-            if ($LASTEXITCODE -ne 0) { throw "Failed to upload vesta.exe." }
+            if ($LASTEXITCODE -ne 0) { throw "Failed to upload Wayne External.exe." }
             gh release edit $tag --notes-file RELEASE_NOTES.md
             if ($LASTEXITCODE -ne 0) { throw "Failed to update draft release notes." }
           } else {
             gh release create $tag `
               --verify-tag `
               --draft `
-              --title "Vesta $tag" `
+              --title "Wayne External $tag" `
               --notes-file RELEASE_NOTES.md `
               $asset
             if ($LASTEXITCODE -ne 0) { throw "Failed to create draft release." }
@@ -109,7 +111,7 @@ jobs:
 
           $draft = gh release view $tag --json assets,isDraft | ConvertFrom-Json
           $actualAssets = @($draft.assets | ForEach-Object { $_.name })
-          if (-not $draft.isDraft -or $actualAssets.Count -ne 1 -or $actualAssets[0] -ne "vesta.exe") {
+          if (-not $draft.isDraft -or $actualAssets.Count -ne 1 -or $actualAssets[0] -ne "Wayne External.exe") {
             throw "Draft validation failed. Assets: $($actualAssets -join ', ')"
           }
 

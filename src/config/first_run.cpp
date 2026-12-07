@@ -27,7 +27,7 @@ bool write_marker(const std::filesystem::path& configs)
         return false;
     }
     std::ofstream out(marker(configs), std::ios::binary | std::ios::trunc);
-    out << "vesta-guide=1\n";
+    out << "wayne-guide=1\n";
     out.flush();
     if (!out)
     {

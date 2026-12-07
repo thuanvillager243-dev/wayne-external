@@ -16,7 +16,7 @@ enum class instance_state
 class single_instance_guard final
 {
 public:
-    explicit single_instance_guard(const wchar_t* name = L"Local\\vesta.overlay.single-instance") noexcept
+    explicit single_instance_guard(const wchar_t* name = L"Local\\WAYNE.overlay.single-instance") noexcept
         : m_handle(::CreateMutexW(nullptr, FALSE, name))
     {
         m_error = ::GetLastError();

@@ -116,7 +116,7 @@ constexpr std::array<lifecycle_key_choice, 21> choices{{
 
 [[nodiscard]] std::string file_text(const lifecycle_key_bindings& keys)
 {
-    return std::string{"# Vesta lifecycle hotkeys / Системные клавиши Vesta\n"
+    return std::string{"# WAYNE lifecycle hotkeys / Системные клавиши WAYNE\n"
                        "# EN: These keys can also be changed in the in-game guide (Misc > Configs). You may edit the "
                        "value after '=' by hand.\n"
                        "# RU: Эти клавиши можно менять и в игровом гайде (Misc > Configs). Либо измените значение "
